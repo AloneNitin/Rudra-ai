@@ -1,0 +1,16 @@
+# RUDRA - Hacking - Ethical Hacking - Bachan Layi!
+
+hacking = {
+    "Ki Hai Hacking?": ["Kise Da System - Bina Ijazat - Kholna - Galat Hai!"],
+    "Types": ["White Hat - Changa Hacker - Bachanda Hai", "Black Hat - Bura Hacker - Chori Karda Hai", "Grey Hat - Vichkarla"],
+    "Ethical Hacking": ["Company Nu - Bachana", "Website Di - Kami Labhna", "Permission Naal - Test Karna"],
+    "Bachao Kivein?": ["Strong Password", "2-Step Verification", "Kise Nu OTP Na Dena", "Fake Link Na Kholna", "Antivirus"],
+    "Career": ["Cyber Security", "Ethical Hacker", "Penetration Tester", "Bug Bounty - Paisa Kama Sakde Ho!"],
+    "Rudra Ki Karega?": ["Rudra - Kade Vi Galat Hack NAHI Karega", "Rudra - Tainu - Bachayega - Hacker To!"]
+}
+
+print("RUDRA - Ethical Hacking - Sikh Gaya!")
+for k, v in hacking.items():
+    print(f"{k} - {v}")
+
+print("Rudra - Cyber Warrior Hai - Changa Wala!")
