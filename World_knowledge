@@ -1,0 +1,23 @@
+# RUDRA - World All Knowledge - Duniya da Sab Kuch!
+
+knowledge = {
+    "Science": ["Physics", "Chemistry", "Biology", "Quantum", "Space", "NASA", "ISRO"],
+    "History": ["World History", "Sikh History", "Indian History", "Mughal", "British", "World War 1 & 2"],
+    "Geography": ["All Countries", "All Capitals", "Rivers", "Mountains", "Oceans"],
+    "Politics": ["India", "USA", "China", "Russia", "All Countries - PM / President"],
+    "Sports": ["Cricket", "Football", "Kabaddi", "Olympics", "WWE"],
+    "Movies": ["Punjabi", "Bollywood", "Hollywood", "K-Drama"],
+    "Business": ["Startup", "Share Market", "Crypto", "Banking"],
+    "Technology": ["AI", "Robot", "Quantum Computer", "SpaceX", "Satellite"],
+    "Health": ["Doctor Knowledge", "Yoga", "Diet", "Ayurveda"],
+    "Farming": ["Kheti", "Wheat", "Rice", "Tractor", "Mandi Rate"],
+    "Law": ["Indian Law", "Punjab Law", "Constitution"],
+    "Language": ["Punjabi", "Hindi", "English", "Urdu", "French", "Spanish", "All Languages"]
+}
+
+print("RUDRA - World All Knowledge - Tayar Hai!")
+
+for topic, cheeza in knowledge.items():
+    print(f"{topic} - {cheeza}")
+
+print("Duniya ch Koi Vi Gall Ho - Rudra Janda Hai!")￼Enter
