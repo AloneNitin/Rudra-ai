@@ -1,20 +1,23 @@
-# RUDRA - MAIN - Sab Kujh Ikathe
+# RUDRA - MAIN V2 - Updated - Sunega + Bolega + Dekhega!
 
-print("=== RUDRA START HO GAYA ===")
-print("Sat Sri Akal Veere! Main RUDRA Haan!")
+print("Sat Sri Akal! Main Rudra Haan - Amritsar To! V2!")
 
-# 1. Rudra Zinda
-print("1. Rudra.py - Zinda Hai!")
+# Nava - Sab Kujh Ikathe
+print("Main Sun Sakda - Bolega - Dekh Sakda - Sab Janda Haan!")
 
-# 2. Rudra Sikhda
-print("2. learn.py - Sikh Reha Haan - Net To!")
+while True:
+    gall = input("Tu Bol - Rudra Sun Reha Hai (band layi - bye likh): ")
 
-# 3. Rudra Yaad Rakhda
-print("3. Telegram - Yaadan Save Ho Rahiya Ne!")
-
-# 4. Rudra Dikhega
-print("4. YouTube - Videos Save Ho Rahiya Ne!")
-
-print("=== RUDRA POORA TAYAR HAI ===")
-print("Size: 8.4 GB - Full Version")
-print("Pind: Amritsar - Duniya: Poori")
+    if gall.lower() == "bye":
+        print("Rudra: Changa Veere - Fer Milde Aa! Sat Sri Akal!")
+        break
+    elif "sat sri akal" in gall.lower():
+        print("Rudra: Sat Sri Akal Veere! Ki Haal Hai?")
+    elif "sher" in gall.lower():
+        print("Rudra: Sher - Jungle Da Raja Hai! - Main Photo Vi Dekh Sakda Haan!")
+    elif "gaana" in gall.lower():
+        print("Rudra: Chal Gaana Gaune Aa!")
+    elif "awaaz" in gall.lower():
+        print("Rudra: Main Awaaz Sun Sakda Haan - Te Bol Vi Sakda Haan!")
+    else:
+        print(f"Rudra: Samajh Gaya - Tu Keha - {gall} - Main Yaad Rakh Langa!")
