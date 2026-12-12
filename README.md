@@ -15,6 +15,10 @@ Requires Python 3.10+ and local Ollama.
 
 Rudra uses local Ollama by default. OpenAI, Gemini and Anthropic cloud-provider use is disabled to comply with the individually approved no-paid-API rule. No cloud model is used as a fallback.
 
+## Open training datasets
+
+Rudra now includes a reviewed training-data catalogue and a bounded, opt-in AI4Bharat IndicCorp v2 downloader for small Punjabi, Hindi and English samples. It stages raw text locally as JSONL; it does not train the model or mix raw pretraining data into the factual knowledge library. See [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md). Install the optional dependency with `pip install -e ".[training]"`, list sources with `python -m rudra_ai.cli --list-training-datasets`, and use `--download-indiccorp` only after reviewing the size and terms. Downloads require typing `DOWNLOAD` and stay out of Git.
+
 ## Knowledge sources
 
 The curated source catalogue is at [knowledge_sources/catalog.json](knowledge_sources/catalog.json). The application also bundles this catalogue as package data in `rudra_ai/knowledge_sources.json` and exposes read-only source browsing endpoints. Indexed documents now preserve optional source ID, item title, item URL, exact licence, attribution and a user-confirmed licence-review flag; these fields are returned with search hits and exports. External-source uploads require the catalogue source ID, item URL, licence, attribution and explicit licence-review confirmation in addition to upload approval. This records provenance; it does not independently certify that a licence statement is true or grant reuse rights. It currently covers general reference, education, books, research metadata, health research, Indian government/statistical/education sources, global datasets, agriculture, geography, biodiversity, science, food and user-approved files.
