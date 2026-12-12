@@ -8,6 +8,8 @@ def main():
     parser.add_argument("--add-file",help="Add a knowledge file after interactive approval")
     parser.add_argument("--search-knowledge",help="Search the local knowledge library")
     parser.add_argument("--list-knowledge",action="store_true",help="List indexed knowledge files")
+    parser.add_argument("--backup-knowledge",help="Back up the local knowledge database to this path")
+    parser.add_argument("--backup-memory",help="Back up the local memory database to this path")
     args=parser.parse_args()
     assistant=RudraAssistant(RudraConfig.from_env())
     if args.add_file:
@@ -24,6 +26,10 @@ def main():
     if args.list_knowledge:
         for item in assistant.knowledge.list_documents(): print(item)
         return
+    if args.backup_knowledge:
+        print("Knowledge backup:",assistant.knowledge.backup(args.backup_knowledge)); return
+    if args.backup_memory:
+        print("Memory backup:",assistant.memory.backup(args.backup_memory)); return
     if args.once:
         print(assistant.chat(args.once)["answer"]); return
     print("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! Rudra ready. Type /exit to quit, /forget to clear memory.")
