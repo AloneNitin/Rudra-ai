@@ -12,6 +12,7 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -288,10 +289,9 @@ private fun RudraApp(
                                 androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp))
                                 suggestions.forEach { suggestion ->
                                     Card(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(onClick = { prompt = suggestion }),
                                         shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
                                     ) {
-                                        androidx.compose.foundation.clickable(onClick = { prompt = suggestion }) {
                                             Text("✧   $suggestion", modifier = Modifier.fillMaxWidth().padding(16.dp), color = ink)
                                         }
                                     }
