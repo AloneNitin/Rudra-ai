@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "title": "Rudra AI reviewed training-data catalogue",
+  "policy": {
+    "download_requires_explicit_user_approval": true,
+    "training_requires_separate_explicit_approval": true,
+    "do_not_bundle_raw_corpora_in_git_or_apk": true,
+    "verify_exact_dataset_revision_and_terms": true,
+    "treat_rows_as_untrusted_data": true
+  },
+  "datasets": [
+    {
+      "id": "indiccorp_v2",
+      "name": "AI4Bharat IndicCorp v2",
+      "task": "language_pretraining",
+      "languages": [
+        "Punjabi",
+        "Hindi",
+        "English",
+        "other Indic languages"
+      ],
+      "dataset_id": "ai4bharat/IndicCorpV2",
+      "configuration": "indiccorp_v2",
+      "license": "CC0-1.0 (dataset card)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "status": "approved_small_sample_downloader",
+      "notes": "Very large raw text corpus. Download only a small language-specific sample. It is training text, not a curated factual knowledge base. Preserve dataset citation."
+    },
+    {
+      "id": "common_voice_27_pa_in",
+      "name": "Mozilla Common Voice 27 Punjabi (India)",
+      "task": "speech_recognition_training",
+      "languages": [
+        "Punjabi"
+      ],
+      "dataset_id": null,
+      "configuration": null,
+      "license": "CC0-1.0 (dataset listing)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://commonvoice.mozilla.org/dav/datasets",
+      "status": "catalogue_only",
+      "notes": "Speech audio and transcripts; not a text knowledge pack. Dataset listing reports about 104.81 MB. Confirm current release, locale and download terms before use."
+    },
+    {
+      "id": "sangraha",
+      "name": "AI4Bharat Sangraha",
+      "task": "language_pretraining",
+      "languages": [
+        "Punjabi",
+        "Hindi",
+        "English",
+        "other Indic languages"
+      ],
+      "source_url": "https://github.com/AI4Bharat/IndicLLMSuite",
+      "status": "item_level_review",
+      "license": "Component and upstream-source rights require review",
+      "notes": "Large 251B-token collection. Never bulk-import without checking each component and source terms."
+    },
+    {
+      "id": "indic_align_instruct",
+      "name": "AI4Bharat IndicAlign-Instruct",
+      "task": "instruction_finetuning",
+      "languages": [
+        "Punjabi",
+        "Hindi",
+        "English",
+        "other Indic languages"
+      ],
+      "source_url": "https://github.com/AI4Bharat/IndicLLMSuite",
+      "status": "item_level_review",
+      "license": "Component and upstream dataset rights require review",
+      "notes": "Instruction tuning resource. Review component licences and generated/model-derived content terms before use."
+    },
+    {
+      "id": "indic_align_toxic",
+      "name": "AI4Bharat IndicAlign-Toxic",
+      "task": "safety_evaluation",
+      "languages": [
+        "Punjabi",
+        "Hindi",
+        "English",
+        "other Indic languages"
+      ],
+      "source_url": "https://github.com/AI4Bharat/IndicLLMSuite",
+      "status": "item_level_review",
+      "license": "Component and upstream dataset rights require review",
+      "notes": "Safety evaluation resource; do not use as general knowledge or train blindly on toxic examples."
+    },
+    {
+      "id": "wikidata_cc0",
+      "name": "Wikidata structured data",
+      "task": "structured_knowledge",
+      "languages": [
+        "multilingual"
+      ],
+      "source_url": "https://www.wikidata.org/wiki/Wikidata:Database_download",
+      "status": "catalogue_only",
+      "license": "CC0-1.0 for structured data",
+      "notes": "Prefer targeted filtered extracts over the enormous full dump."
+    }
+  ]
+}
