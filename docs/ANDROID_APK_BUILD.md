@@ -14,7 +14,7 @@ The APK is created at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Action
 
 ## Voice system
 
-The Android app uses Android's built-in `SpeechRecognizer` for microphone input and `TextToSpeech` for spoken replies. The interface offers Punjabi (pa-IN), Hindi (hi-IN) and English (en-IN) language selection. Microphone permission is requested only when the user taps Speak. The speech request asks the installed recognition service to prefer offline recognition.
+The Android app uses Android's built-in `SpeechRecognizer` for microphone input and `TextToSpeech` for spoken replies. The interface offers Punjabi (pa-IN), Hindi (hi-IN) and English (en-IN) language selection. Microphone permission is requested only when the user taps Speak. The interface includes stop-listening and stop-speaking controls, recognition error messages, language validation and speech completion status. Voice locale configuration has JVM unit tests. The speech request asks the installed recognition service to prefer offline recognition.
 
 **Offline voice is device-dependent:** `EXTRA_PREFER_OFFLINE` is a preference, not a guarantee. Recognition may still require a supported installed service, network access or a downloaded language pack. TTS requires an installed voice for the selected language. No paid voice API is included. Test all three languages on the target phone before promising offline voice support.
 
@@ -32,8 +32,8 @@ The check rejects an empty model-assets folder and model payloads above a 1.35 G
 
 ## Important limitations
 
-- The current Android app is a UI shell. It does not yet run an on-device model or connect to the Python knowledge engine.
-- Voice capture and TTS are wired to Android system services; they are not bundled speech recognition/acoustic models.
+- The current Android app is still a UI shell. It does not yet run an on-device model or connect to the Python knowledge engine, so its displayed assistant reply is a placeholder rather than a generated answer.
+- Voice capture and TTS are wired to Android system services; they are not bundled speech recognition/acoustic models. The app requests microphone access only after the user taps the voice-input control.
 - Do not place model weights in Git history. Supply them locally or through a separately reviewed, checksum-verified build input.
 - Confirm the exact model revision, licence and redistribution rights before embedding weights in a distributable APK.
 - A large sideloadable APK is not the same as a Play Store-ready package; store distribution has separate size and delivery constraints.
