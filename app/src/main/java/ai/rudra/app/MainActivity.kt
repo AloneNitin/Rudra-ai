@@ -30,6 +30,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
@@ -38,6 +42,20 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var ttsReady = false
     private var pendingVoiceStart: (() -> Unit)? = null
     private var voiceStatus: ((String) -> Unit)? = null
+    private lateinit var knowledgeLibrary: KnowledgeLibrary
+    private var knowledgeDocuments by mutableStateOf<List<KnowledgeDocument>>(emptyList())
+    private var knowledgeStatus by mutableStateOf("Knowledge stays in this app's private storage.")
+
+    private val knowledgePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch {
+                knowledgeStatus = "Importing selected file…"
+                val result = withContext(Dispatchers.IO) { knowledgeLibrary.import(uri) }
+                knowledgeDocuments = knowledgeLibrary.list()
+                knowledgeStatus = result
+            }
+        }
+    }
 
     private val microphonePermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -49,9 +67,20 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        knowledgeLibrary = KnowledgeLibrary(this).also { it.directoryContextResolver = contentResolver }
+        knowledgeDocuments = knowledgeLibrary.list()
         textToSpeech = TextToSpeech(this, this)
         setContent {
             RudraApp(
+                knowledgeDocuments = knowledgeDocuments,
+                knowledgeStatus = knowledgeStatus,
+                onImportKnowledge = {
+                    knowledgePicker.launch(arrayOf(
+                        "text/plain", "text/markdown", "text/csv", "application/json",
+                        "application/x-ndjson", "application/jsonl", "*/*"
+                    ))
+                },
+                onSearchKnowledge = { query -> knowledgeLibrary.search(query) },
                 onListen = { language, onText, onStatus ->
                     voiceStatus = onStatus
                     startVoiceInput(language, onText, onStatus)
@@ -66,16 +95,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
         textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {
-                runOnUiThread { voiceStatus?.invoke("Speaking…") }
-            }
-            override fun onDone(utteranceId: String?) {
-                runOnUiThread { voiceStatus?.invoke("Finished speaking.") }
-            }
+            override fun onStart(utteranceId: String?) { runOnUiThread { voiceStatus?.invoke("Speaking…") } }
+            override fun onDone(utteranceId: String?) { runOnUiThread { voiceStatus?.invoke("Finished speaking.") } }
             @Deprecated("Deprecated by Android")
-            override fun onError(utteranceId: String?) {
-                runOnUiThread { voiceStatus?.invoke("Speech output failed.") }
-            }
+            override fun onError(utteranceId: String?) { runOnUiThread { voiceStatus?.invoke("Speech output failed.") } }
             override fun onError(utteranceId: String?, errorCode: Int) {
                 runOnUiThread { voiceStatus?.invoke("Speech output failed (code $errorCode).") }
             }
@@ -83,18 +106,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         if (!ttsReady) voiceStatus?.invoke("Text-to-speech engine could not start.")
     }
 
-    private fun startVoiceInput(
-        languageTag: String,
-        onText: (String) -> Unit,
-        onStatus: (String) -> Unit
-    ) {
+    private fun startVoiceInput(languageTag: String, onText: (String) -> Unit, onStatus: (String) -> Unit) {
         if (!VoiceLanguages.isSupported(languageTag)) {
             onStatus("Choose Punjabi, Hindi or English before speaking.")
             return
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingVoiceStart = { startVoiceInput(languageTag, onText, onStatus) }
             microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
             return
@@ -103,7 +120,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             onStatus("No speech recognition service is installed. You can type instead.")
             return
         }
-
         try {
             speechRecognizer?.cancel()
             speechRecognizer?.destroy()
@@ -119,19 +135,15 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                             SpeechRecognizer.ERROR_AUDIO -> "Microphone audio error. Try again."
                             SpeechRecognizer.ERROR_CLIENT -> "Voice input was cancelled or unavailable."
                             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission is required."
-                            SpeechRecognizer.ERROR_NETWORK,
-                            SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Speech service needs a network connection or offline language pack."
-                            SpeechRecognizer.ERROR_NO_MATCH,
-                            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected. Please try again."
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Speech service needs a network connection or offline language pack."
+                            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected. Please try again."
                             SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice recognition is busy. Try again shortly."
                             else -> "Voice recognition failed (code $error)."
                         }
                         onStatus(message)
                     }
                     override fun onResults(results: Bundle?) {
-                        val spoken = results
-                            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                            ?.firstOrNull()
+                        val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                         if (!spoken.isNullOrBlank()) {
                             onText(spoken)
                             onStatus("Voice captured. Review the text before sending.")
@@ -170,17 +182,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             onStatus("Text-to-speech is not ready on this device.")
             return
         }
-        val languageResult = engine.setLanguage(Locale.forLanguageTag(languageTag))
-        if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
-            languageResult == TextToSpeech.LANG_NOT_SUPPORTED
-        ) {
+        val result = engine.setLanguage(Locale.forLanguageTag(languageTag))
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             onStatus("This voice is not installed. Install the language voice in Android settings.")
             return
         }
-        if (languageResult == TextToSpeech.LANG_AVAILABLE ||
-            languageResult == TextToSpeech.LANG_COUNTRY_AVAILABLE ||
-            languageResult == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE
-        ) {
+        if (result == TextToSpeech.LANG_AVAILABLE || result == TextToSpeech.LANG_COUNTRY_AVAILABLE || result == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE) {
             engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rudra_reply")
             onStatus("Preparing voice reply…")
         }
@@ -206,6 +213,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
 @Composable
 private fun RudraApp(
+    knowledgeDocuments: List<KnowledgeDocument>,
+    knowledgeStatus: String,
+    onImportKnowledge: () -> Unit,
+    onSearchKnowledge: (String) -> List<KnowledgeHit>,
     onListen: (String, (String) -> Unit, (String) -> Unit) -> Unit,
     onStopListening: () -> Unit,
     onSpeak: (String, String, (String) -> Unit) -> Unit,
@@ -214,6 +225,8 @@ private fun RudraApp(
     var prompt by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Voice input and spoken replies use installed Android speech services.") }
     var language by remember { mutableStateOf(VoiceLanguages.supported.first().tag) }
+    var knowledgeQuery by remember { mutableStateOf("") }
+    var knowledgeHits by remember { mutableStateOf(emptyList<KnowledgeHit>()) }
     val messages = remember {
         mutableStateListOf("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਰੁਦ੍ਰ ਹਾਂ। Ask me in Punjabi, Hindi or English.")
     }
@@ -242,44 +255,59 @@ private fun RudraApp(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(messages) { message ->
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Text(message, modifier = Modifier.padding(12.dp))
-                        }
+                        Card(modifier = Modifier.fillMaxWidth()) { Text(message, modifier = Modifier.padding(12.dp)) }
                     }
                 }
                 OutlinedTextField(
-                    value = prompt,
-                    onValueChange = { prompt = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Message Rudra") },
+                    value = prompt, onValueChange = { prompt = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Message Rudra") },
                     placeholder = { Text("ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…") }
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        onListen(language, { recognized -> prompt = recognized }, { status = it })
-                    }) { Text("🎙 Speak") }
-                    Button(onClick = {
-                        onStopListening()
-                        status = "Stopping voice input…"
-                    }) { Text("Stop mic") }
+                    Button(onClick = { onListen(language, { recognized -> prompt = recognized }, { status = it }) }) { Text("🎙 Speak") }
+                    Button(onClick = { onStopListening(); status = "Stopping voice input…" }) { Text("Stop mic") }
                     Button(onClick = {
                         val question = prompt.trim()
                         if (question.isNotEmpty()) {
                             messages.add("You: $question")
-                            messages.add("Rudra: Local AI model is not connected in this build yet.")
+                            val matches = onSearchKnowledge(question)
+                            if (matches.isEmpty()) {
+                                messages.add("Rudra: I cannot answer yet because the local AI model is not connected. You can add documents and search them below.")
+                            } else {
+                                messages.add("Rudra knowledge matches (not a generated answer):")
+                                matches.forEach { hit ->
+                                    messages.add("Source: ${hit.document}, line ${hit.line}\n${hit.excerpt}")
+                                }
+                                messages.add("Note: These are retrieved excerpts, not a model-generated answer.")
+                            }
                             prompt = ""
-                            status = "Voice UI ready • Local inference integration pending"
                         }
                     }) { Text("Send") }
                 }
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Private knowledge • ${knowledgeDocuments.size}/50 files")
+                            Button(onClick = onImportKnowledge) { Text("Add file") }
+                        }
+                        Text(knowledgeStatus, style = MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(
+                            value = knowledgeQuery, onValueChange = { knowledgeQuery = it },
+                            modifier = Modifier.fillMaxWidth(), label = { Text("Search imported knowledge") }
+                        )
+                        Button(onClick = { knowledgeHits = onSearchKnowledge(knowledgeQuery) }) { Text("Search knowledge") }
+                        knowledgeHits.forEach { hit ->
+                            Text("${hit.document} • line ${hit.line}\n${hit.excerpt}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (knowledgeHits.isEmpty() && knowledgeDocuments.isNotEmpty()) {
+                            Text("Imported: ${knowledgeDocuments.joinToString { it.title }}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
                 if (lastReply != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it }
-                        }) { Text("🔊 Speak reply") }
-                        Button(onClick = {
-                            onStopSpeaking()
-                        }) { Text("Stop voice") }
+                        Button(onClick = { onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it } }) { Text("🔊 Speak reply") }
+                        Button(onClick = { onStopSpeaking() }) { Text("Stop voice") }
                     }
                 }
             }
