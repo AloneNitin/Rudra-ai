@@ -22,7 +22,7 @@ Run:
 gradle :app:verifyBundledModel
 ```
 
-The check rejects an empty model-assets folder and model payloads above the 1.5 GB budget. The 1.5 GB is a packaging budget, not a measured current APK size. The actual APK will be larger than the raw model payload due to the application, runtime, tokenizer and archive overhead. Keep enough free space for download, installation and Android's temporary extraction.
+The check rejects an empty model-assets folder and model payloads above a 1.35 GB allowance. The final APK target is at most 1.5 GB, leaving roughly 150 MB for the app, inference runtime, tokenizer and archive overhead. The actual APK size must be measured after release assembly; it is not yet available. Keep enough free space for download, installation and Android's temporary extraction.
 
 ## Important limitations
 
