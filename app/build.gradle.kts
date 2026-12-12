@@ -65,8 +65,8 @@ tasks.register("verifyBundledModel") {
             )
         }
         val total = models.sumOf { it.length() }
-        if (total > 1_500_000_000L) {
-            throw GradleException("Bundled model assets exceed the 1.5 GB target budget.")
+        if (total > 1_350_000_000L) {
+            throw GradleException("Bundled model assets exceed the 1.35 GB model budget reserved within the 1.5 GB final APK target.")
         }
         println("Bundled model assets: $total bytes across ${models.size} files")
     }
