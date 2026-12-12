@@ -16,6 +16,15 @@ class KnowledgeTests(unittest.TestCase):
         found=self.store.search("water freezes")
         self.assertTrue(found); self.assertEqual(found[0]["document"],"science.txt")
         self.assertIsNone(found[0]["page"])
+    def test_html_extraction_removes_script_and_style_content(self):
+        raw=b"<html><head><style>hidden_style_token</style><script>hidden_script_token</script></head><body>Visible Punjab fact &amp; history.</body></html>"
+        self.store.add_file("page.html",raw,approved=True)
+        found=self.store.search("Punjab")
+        self.assertTrue(found)
+        self.assertIn("Visible Punjab fact & history",found[0]["content"])
+        self.assertNotIn("hidden_script_token",found[0]["content"])
+        self.assertNotIn("hidden_style_token",found[0]["content"])
+
     def test_duplicate_hash(self):
         raw=b"Approved local knowledge."
         self.store.add_file("one.txt",raw,approved=True)
