@@ -1,0 +1,69 @@
+name: Build small Rudra open training-data pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      language_split:
+        description: "IndicCorp language subset"
+        required: true
+        type: choice
+        options:
+          - pa_Guru
+          - hi_Deva
+          - en
+        default: pa_Guru
+      max_rows:
+        description: "Maximum rows to stage (small starter pack)"
+        required: true
+        type: choice
+        options:
+          - "1000"
+          - "2500"
+          - "5000"
+        default: "1000"
+      max_mb:
+        description: "Maximum output size in MiB"
+        required: true
+        type: choice
+        options:
+          - "5"
+          - "10"
+          - "20"
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  build-open-data-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/rudra-ai-foundation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Rudra and optional dataset loader
+        run: python -m pip install -e ".[training]"
+      - name: Download explicitly requested small CC0 text sample
+        env:
+          LANGUAGE_SPLIT: ${{ inputs.language_split }}
+          MAX_ROWS: ${{ inputs.max_rows }}
+          MAX_MB: ${{ inputs.max_mb }}
+        run: |
+          mkdir -p rudra_training
+          printf 'DOWNLOAD\n' | python -m rudra_ai.cli \
+            --download-indiccorp "rudra_training/indiccorp-${LANGUAGE_SPLIT}.jsonl" \
+            --language-split "${LANGUAGE_SPLIT}" \
+            --max-rows "${MAX_ROWS}" \
+            --max-mb "${MAX_MB}"
+      - name: Upload staged data and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: rudra-indiccorp-${{ inputs.language_split }}
+          path: |
+            rudra_training/*.jsonl
+            rudra_training/*.manifest.json
+          if-no-files-found: error
+          retention-days: 14
