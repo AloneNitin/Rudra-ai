@@ -4,6 +4,19 @@ Rudra can search public GitHub repository metadata for dataset projects. The
 feature is deliberately metadata-only: it does not clone repositories, execute
 code, download model weights, or import dataset rows.
 
+## Run from an Android phone using GitHub Actions
+
+1. Open the [Rudra GitHub discovery workflow](https://github.com/AloneNitin/Rudra-ai/actions/workflows/rudra-github-discovery.yml).
+2. Tap **Run workflow**.
+3. Enter a search such as `Punjabi dataset`, `Hindi speech corpus`,
+   `Indic language instruction dataset`, or `open source science dataset`.
+4. Choose 5, 10, or 20 results and start the workflow.
+5. Open the completed run and download the `rudra-github-discovery-report` artifact.
+
+The report contains repository metadata and review warnings, not the dataset
+contents. This workflow is manual-only and does not change Rudra's code or
+automatically import anything.
+
 ## Use from the command line
 
 ```sh
