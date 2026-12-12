@@ -45,7 +45,9 @@ class MemoryStore:
             return []
         # Small local store: scan recent records; production RAG should use embeddings/vector DB.
         matches = []
-        for item in self.recent(500):\n            if item["role"] != "memory":\n                continue
+        for item in self.recent(500):
+            if item["role"] != "memory":
+                continue
             if any(term in item["content"].casefold() for term in q):
                 matches.append(item)
         return matches[-limit:]
