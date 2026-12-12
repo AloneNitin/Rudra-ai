@@ -28,6 +28,12 @@ python -m rudra_ai.cli --list-knowledge
 Search indexed files:
 python -m rudra_ai.cli --search-knowledge "your search terms"
 
+Back up the knowledge database:
+python -m rudra_ai.cli --backup-knowledge ./rudra-knowledge-backup.sqlite3
+
+Back up personal memory:
+python -m rudra_ai.cli --backup-memory ./rudra-memory-backup.sqlite3
+
 The Python API also provides KnowledgeStore.add_file(name, bytes, approved=True), search(), list_documents() and delete_document(name, approved=True). Files are processed locally, limited to 25 MiB, deduplicated by SHA-256 and indexed in SQLite FTS5. PDF citations include page numbers. Other supported formats cite the filename. Scanned PDFs require OCR, which is not included yet.
 
 ## Local HTTP API
