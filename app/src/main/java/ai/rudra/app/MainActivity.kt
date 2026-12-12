@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        knowledgeLibrary = KnowledgeLibrary(this).also { it.directoryContextResolver = contentResolver }
+        knowledgeLibrary = KnowledgeLibrary(this)
         knowledgeDocuments = knowledgeLibrary.list()
         textToSpeech = TextToSpeech(this, this)
         setContent {
