@@ -27,6 +27,12 @@ The local SQLite knowledge library supports TXT, Markdown, CSV, JSON and HTML di
 Add a file with interactive approval:
 python -m rudra_ai.cli --add-file ./my-notes.pdf
 
+Browse the curated source catalogue (metadata only; no downloads):
+python -m rudra_ai.cli --list-sources
+
+Search the source catalogue:
+python -m rudra_ai.cli --search-sources "India"
+
 List indexed files:
 python -m rudra_ai.cli --list-knowledge
 
@@ -46,7 +52,7 @@ The Python API also provides KnowledgeStore.add_file(name, bytes, approved=True)
 Install optional API dependencies with pip install -e ".[api,documents]" and run:
 uvicorn rudra_ai.api:app --host 127.0.0.1 --port 8000
 
-Endpoints: GET /health, POST /chat, GET /knowledge, POST /knowledge/upload, POST /knowledge/search and DELETE /knowledge/{name}. File upload and deletion require explicit approval flags. Chat history is not saved unless remember=true is explicitly supplied.
+Endpoints: GET /health, POST /chat, GET /knowledge, GET /knowledge/sources, GET /knowledge/sources/{source_id}, POST /knowledge/upload, POST /knowledge/search and DELETE /knowledge/{name}. Source endpoints expose catalogue metadata only; they do not download or index external content. File upload and deletion require explicit approval flags. Chat history is not saved unless remember=true is explicitly supplied.
 
 The API has no authentication. Keep it bound to localhost; do not expose it to a network or other users.
 
