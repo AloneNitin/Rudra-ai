@@ -28,6 +28,20 @@ class KnowledgeTests(unittest.TestCase):
         self.store.backup(backup_path)
         copy=KnowledgeStore(backup_path)
         self.assertEqual(copy.list_documents()[0]["name"],"backup.txt")
+    def test_external_source_requires_complete_provenance(self):
+        with self.assertRaises(KnowledgeError):
+            self.store.add_file("source.txt",b"External source text",approved=True,source_id="wikidata")
+        with self.assertRaises(KnowledgeError):
+            self.store.add_file("source.txt",b"External source text",approved=True,source_id="wikidata",source_url="https://www.wikidata.org/entity/Q1",licence="CC0",attribution="Wikidata",licence_reviewed=False)
+
+    def test_source_provenance_is_searchable_and_exported(self):
+        self.store.add_file("wiki.txt",b"Punjab is a region in South Asia.",approved=True,source_id="wikidata",source_title="Punjab item",source_url="https://www.wikidata.org/wiki/Q22424",licence="CC0",attribution="Wikidata contributors",licence_reviewed=True)
+        found=self.store.search("Punjab")
+        self.assertEqual(found[0]["source_id"],"wikidata")
+        self.assertTrue(found[0]["licence_reviewed"])
+        self.assertEqual(self.store.list_documents()[0]["licence"],"CC0")
+        self.assertEqual(self.store.export()[0]["attribution"],"Wikidata contributors")
+
     def test_delete_requires_approval(self):
         self.store.add_file("a.md",b"hello",approved=True)
         with self.assertRaises(PermissionError): self.store.delete_document("a.md")
