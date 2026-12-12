@@ -67,3 +67,8 @@ Run python -m unittest discover -s tests -v
 ## Current limitations
 
 This is not literally all world knowledge. Coverage grows from your approved files and approved open sources. Search uses SQLite full-text search, not semantic/vector RAG. Live web research, OCR for scanned PDFs, voice, camera, video analysis, native apps, multi-agent tools and external integrations are not implemented. Local model downloads require internet bandwidth and disk space. The API is a localhost development service, not a production multi-user server.
+
+
+## Android application
+
+The Android Compose project is under `app/`. See [docs/ANDROID_APK_BUILD.md](docs/ANDROID_APK_BUILD.md) for building a debug APK and the single-APK offline-model packaging target. The current Android app is a UI shell; local inference and the bundled model are not integrated yet.
