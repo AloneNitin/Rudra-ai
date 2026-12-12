@@ -75,4 +75,8 @@ tasks.register("verifyBundledModel") {
     }
 }
 
-tasks.configureEach {\n    if (name == "assembleRelease" || name == "bundleRelease") {\n        dependsOn("verifyBundledModel")\n    }\n}
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        dependsOn("verifyBundledModel")
+    }
+}
