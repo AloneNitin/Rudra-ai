@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun RudraApp() {
     var prompt by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Offline assistant shell — local model not bundled yet.") }
+    var status by remember { mutableStateOf("Android interface shell — local model integration pending.") }
     val messages = remember { mutableStateListOf("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਰੁਦ੍ਰ ਹਾਂ। Ask me in Punjabi, Hindi or English.") }
 
     MaterialTheme {
@@ -41,7 +41,7 @@ private fun RudraApp() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Rudra AI", style = MaterialTheme.typography.headlineLarge)
-                Text("Punjabi-first • Private • Offline-ready", style = MaterialTheme.typography.bodyMedium)
+                Text("Punjabi-first • Private • Local inference in progress", style = MaterialTheme.typography.bodyMedium)
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Text(status, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodySmall)
                 }
