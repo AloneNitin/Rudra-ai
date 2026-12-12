@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from .assistant import RudraAssistant
 from .config import RudraConfig
 from .knowledge import KnowledgeError
+from .source_catalog import list_sources, get_source
 
 app=FastAPI(title="Rudra AI API",version="0.2.0")
 assistant=RudraAssistant(RudraConfig.from_env())
@@ -21,6 +22,17 @@ def health(): return {"status":"ok","service":"rudra-ai","provider":"local-ollam
 def chat(request:ChatRequest):
     try: return assistant.chat(request.message,remember=request.remember)
     except Exception as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
+
+@app.get("/knowledge/sources")
+def list_knowledge_sources(category:str|None=None, q:str|None=None):
+    """List curated source metadata only; this endpoint never downloads or indexes data."""
+    return {"sources":list_sources(category=category,query=q)}
+
+@app.get("/knowledge/sources/{source_id}")
+def knowledge_source_detail(source_id:str):
+    source=get_source(source_id)
+    if source is None: raise HTTPException(status_code=404,detail="Unknown knowledge source")
+    return {"source":source}
 
 @app.get("/knowledge")
 def list_knowledge(): return {"documents":assistant.knowledge.list_documents()}
