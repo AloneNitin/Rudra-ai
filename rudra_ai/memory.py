@@ -55,6 +55,16 @@ class MemoryStore:
     def export(self):
         return self.recent(100000)
 
+    def backup(self, destination):
+        """Create a consistent local SQLite backup at destination."""
+        target = sqlite3.connect(str(destination))
+        try:
+            with self._connect() as source:
+                source.backup(target)
+        finally:
+            target.close()
+        return str(destination)
+
     def delete_all(self):
         with self._connect() as db:
             db.execute("DELETE FROM memories")
