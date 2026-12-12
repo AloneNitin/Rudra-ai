@@ -72,3 +72,8 @@ This is not literally all world knowledge. Coverage grows from your approved fil
 ## Android application
 
 The Android Compose project is under `app/`. See [docs/ANDROID_APK_BUILD.md](docs/ANDROID_APK_BUILD.md) for building a debug APK and the single-APK offline-model packaging target. The current Android app is a UI shell; local inference and the bundled model are not integrated yet.
+
+
+## Android voice support
+
+The Android app uses the device's speech recognition and text-to-speech services for microphone input and spoken replies, with Punjabi, Hindi and English selection. See [docs/ANDROID_APK_BUILD.md](docs/ANDROID_APK_BUILD.md). Offline recognition and voice availability depend on the installed Android speech service and downloaded language packs; this is not yet a bundled standalone speech model.
