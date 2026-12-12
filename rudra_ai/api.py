@@ -5,6 +5,7 @@ from .assistant import RudraAssistant
 from .config import RudraConfig
 from .knowledge import KnowledgeError
 from .source_catalog import list_sources, get_source
+from .github_discovery import discover_github_datasets, GitHubDiscoveryError
 
 app=FastAPI(title="Rudra AI API",version="0.2.0")
 assistant=RudraAssistant(RudraConfig.from_env())
@@ -33,6 +34,14 @@ def knowledge_source_detail(source_id:str):
     source=get_source(source_id)
     if source is None: raise HTTPException(status_code=404,detail="Unknown knowledge source")
     return {"source":source}
+
+@app.get("/knowledge/github/discover")
+def discover_github_open_data(q:str, limit:int=10):
+    """Search public GitHub repository metadata only; never downloads repository content."""
+    try:
+        return discover_github_datasets(q,limit)
+    except GitHubDiscoveryError as exc:
+        raise HTTPException(status_code=400,detail=str(exc)) from exc
 
 @app.get("/knowledge")
 def list_knowledge(): return {"documents":assistant.knowledge.list_documents()}

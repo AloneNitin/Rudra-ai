@@ -1,7 +1,9 @@
 import argparse
+import json
 from .assistant import RudraAssistant
 from .config import RudraConfig
 from .source_catalog import list_sources
+
 
 def main():
     parser=argparse.ArgumentParser(description="Rudra Punjabi-first local AI assistant")
@@ -17,6 +19,8 @@ def main():
     parser.add_argument("--list-knowledge",action="store_true",help="List indexed knowledge files")
     parser.add_argument("--list-sources",action="store_true",help="List curated knowledge sources (metadata only)")
     parser.add_argument("--search-sources",help="Search curated knowledge sources by name or description")
+    parser.add_argument("--discover-github-data",help="Search public GitHub repositories for dataset projects (metadata only)")
+    parser.add_argument("--github-results",type=int,default=10,help="Maximum GitHub discovery results (1-20)")
     parser.add_argument("--backup-knowledge",help="Back up the local knowledge database to this path")
     parser.add_argument("--backup-memory",help="Back up the local memory database to this path")
     parser.add_argument("--list-training-datasets",action="store_true",help="List reviewed training dataset options")
@@ -25,6 +29,16 @@ def main():
     parser.add_argument("--max-rows",type=int,default=5000,help="Maximum dataset rows to stage")
     parser.add_argument("--max-mb",type=int,default=20,help="Maximum staged dataset size in MiB")
     args=parser.parse_args()
+
+    if args.discover_github_data:
+        from .github_discovery import discover_github_datasets, GitHubDiscoveryError
+        try:
+            result=discover_github_datasets(args.discover_github_data,args.github_results)
+        except GitHubDiscoveryError as exc:
+            parser.error(str(exc))
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        return
+
     if args.list_training_datasets:
         from .training_data import list_training_datasets
         for item in list_training_datasets():
@@ -82,5 +96,6 @@ def main():
         except (KeyboardInterrupt,EOFError):
             print("\nSat Sri Akal!"); break
         except Exception as exc: print(f"Rudra error: {exc}")
+
 
 if __name__=="__main__": main()

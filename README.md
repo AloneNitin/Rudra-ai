@@ -26,6 +26,18 @@ The curated source catalogue is at [knowledge_sources/catalog.json](knowledge_so
 **Important:** this is a discovery catalogue, not a downloader or a claim that every listed item is freely reusable. Each source is marked as catalogue-only, metadata-only or requiring item-level licence review. Rudra must show the exact source, licence, attribution and size and obtain user approval before downloading or indexing content. Do not scrape entire sites or redistribute copyrighted content. The catalogue is designed to be extended with reviewed source manifests and small, resumable knowledge packs.
 
 
+## GitHub open-data discovery
+
+Rudra can search public GitHub dataset repositories without cloning or downloading their contents:
+
+```sh
+python -m rudra_ai.cli --discover-github-data "Punjabi dataset"
+python -m rudra_ai.cli --discover-github-data "Hindi speech corpus" --github-results 10
+```
+
+The optional localhost API also exposes `GET /knowledge/github/discover?q=Punjabi%20dataset&limit=10`. Every result is marked for exact dataset-level licence review. Repository-level licence metadata is not proof that its data files or upstream components are reusable. Discovery does not download, index or train. See [docs/GITHUB_OPEN_DATA_DISCOVERY.md](docs/GITHUB_OPEN_DATA_DISCOVERY.md).
+
+
 The local SQLite knowledge library supports TXT, Markdown, CSV, JSON and HTML directly. PDF support requires pypdf; DOCX support requires python-docx. Install optional parsers with pip install -e ".[documents]".
 
 Add a file with interactive approval:
@@ -56,7 +68,7 @@ The Python API also provides KnowledgeStore.add_file(name, bytes, approved=True)
 Install optional API dependencies with pip install -e ".[api,documents]" and run:
 uvicorn rudra_ai.api:app --host 127.0.0.1 --port 8000
 
-Endpoints: GET /health, POST /chat, GET /knowledge, GET /knowledge/sources, GET /knowledge/sources/{source_id}, POST /knowledge/upload, POST /knowledge/search and DELETE /knowledge/{name}. Source endpoints expose catalogue metadata only; they do not download or index external content. File upload and deletion require explicit approval flags. Chat history is not saved unless remember=true is explicitly supplied.
+Endpoints: GET /health, POST /chat, GET /knowledge, GET /knowledge/sources, GET /knowledge/sources/{source_id}, GET /knowledge/github/discover, POST /knowledge/upload, POST /knowledge/search and DELETE /knowledge/{name}. Source and GitHub discovery endpoints expose metadata only; they do not download or index external content. File upload and deletion require explicit approval flags. Chat history is not saved unless remember=true is explicitly supplied.
 
 The API has no authentication. Keep it bound to localhost; do not expose it to a network or other users.
 
@@ -72,11 +84,9 @@ Run python -m unittest discover -s tests -v
 
 This is not literally all world knowledge. Coverage grows from your approved files and approved open sources. Search uses SQLite full-text search, not semantic/vector RAG. Live web research, OCR for scanned PDFs, voice, camera, video analysis, native apps, multi-agent tools and external integrations are not implemented. Local model downloads require internet bandwidth and disk space. The API is a localhost development service, not a production multi-user server.
 
-
 ## Android application
 
 The Android Compose project is under `app/`. See [docs/ANDROID_APK_BUILD.md](docs/ANDROID_APK_BUILD.md) for building a debug APK and the single-APK offline-model packaging target. The current Android app is a UI shell; local inference and the bundled model are not integrated yet.
-
 
 ## Android voice support
 
