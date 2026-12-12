@@ -1,6 +1,7 @@
 import argparse
 from .assistant import RudraAssistant
 from .config import RudraConfig
+from .source_catalog import list_sources
 
 def main():
     parser=argparse.ArgumentParser(description="Rudra Punjabi-first local AI assistant")
@@ -8,10 +9,17 @@ def main():
     parser.add_argument("--add-file",help="Add a knowledge file after interactive approval")
     parser.add_argument("--search-knowledge",help="Search the local knowledge library")
     parser.add_argument("--list-knowledge",action="store_true",help="List indexed knowledge files")
+    parser.add_argument("--list-sources",action="store_true",help="List curated knowledge sources (metadata only)")
+    parser.add_argument("--search-sources",help="Search curated knowledge sources by name or description")
     parser.add_argument("--backup-knowledge",help="Back up the local knowledge database to this path")
     parser.add_argument("--backup-memory",help="Back up the local memory database to this path")
     args=parser.parse_args()
     assistant=RudraAssistant(RudraConfig.from_env())
+    if args.list_sources or args.search_sources:
+        for item in list_sources(query=args.search_sources):
+            print(f"{item['id']} | {item['name']} | {item['category']} | {item['status']} | {item['licence']}")
+        print("Catalogue only: no source content was downloaded or indexed.")
+        return
     if args.add_file:
         confirm=input(f"Approve indexing {args.add_file} into local Rudra knowledge? Type ADD: ")
         if confirm!="ADD": print("Not added."); return
