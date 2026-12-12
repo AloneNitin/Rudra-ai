@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -222,6 +223,7 @@ private fun RudraApp(
     onSpeak: (String, String, (String) -> Unit) -> Unit,
     onStopSpeaking: () -> Unit
 ) {
+    val scope = rememberCoroutineScope()
     var prompt by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Voice input and spoken replies use installed Android speech services.") }
     var language by remember { mutableStateOf(VoiceLanguages.supported.first().tag) }
@@ -270,17 +272,19 @@ private fun RudraApp(
                         val question = prompt.trim()
                         if (question.isNotEmpty()) {
                             messages.add("You: $question")
-                            val matches = onSearchKnowledge(question)
-                            if (matches.isEmpty()) {
-                                messages.add("Rudra: I cannot answer yet because the local AI model is not connected. You can add documents and search them below.")
-                            } else {
-                                messages.add("Rudra knowledge matches (not a generated answer):")
-                                matches.forEach { hit ->
-                                    messages.add("Source: ${hit.document}, line ${hit.line}\n${hit.excerpt}")
-                                }
-                                messages.add("Note: These are retrieved excerpts, not a model-generated answer.")
-                            }
                             prompt = ""
+                            scope.launch {
+                                val matches = withContext(Dispatchers.IO) { onSearchKnowledge(question) }
+                                if (matches.isEmpty()) {
+                                    messages.add("Rudra: I cannot answer yet because the local AI model is not connected. You can add documents and search them below.")
+                                } else {
+                                    messages.add("Rudra knowledge matches (not a generated answer):")
+                                    matches.forEach { hit ->
+                                        messages.add("Source: ${hit.document}, line ${hit.line}\\n${hit.excerpt}")
+                                    }
+                                    messages.add("Note: These are retrieved excerpts, not a model-generated answer.")
+                                }
+                            }
                         }
                     }) { Text("Send") }
                 }
@@ -295,7 +299,12 @@ private fun RudraApp(
                             value = knowledgeQuery, onValueChange = { knowledgeQuery = it },
                             modifier = Modifier.fillMaxWidth(), label = { Text("Search imported knowledge") }
                         )
-                        Button(onClick = { knowledgeHits = onSearchKnowledge(knowledgeQuery) }) { Text("Search knowledge") }
+                        Button(onClick = {
+                            val query = knowledgeQuery
+                            scope.launch {
+                                knowledgeHits = withContext(Dispatchers.IO) { onSearchKnowledge(query) }
+                            }
+                        }) { Text("Search knowledge") }
                         knowledgeHits.forEach { hit ->
                             Text("${hit.document} • line ${hit.line}\n${hit.excerpt}", style = MaterialTheme.typography.bodySmall)
                         }
