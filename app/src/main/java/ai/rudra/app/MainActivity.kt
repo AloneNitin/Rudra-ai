@@ -8,6 +8,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,16 +37,15 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
     private var pendingVoiceStart: (() -> Unit)? = null
+    private var voiceStatus: ((String) -> Unit)? = null
 
     private val microphonePermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) pendingVoiceStart?.invoke()
-        else voiceStatus?.invoke("Microphone permission was denied.")
+        else voiceStatus?.invoke("Microphone permission was denied. You can still type messages.")
         pendingVoiceStart = null
     }
-
-    private var voiceStatus: ((String) -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,15 +56,30 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     voiceStatus = onStatus
                     startVoiceInput(language, onText, onStatus)
                 },
-                onSpeak = { text, language, onStatus ->
-                    speakReply(text, language, onStatus)
-                }
+                onStopListening = { stopVoiceInput() },
+                onSpeak = { text, language, onStatus -> speakReply(text, language, onStatus) },
+                onStopSpeaking = { stopSpeaking() }
             )
         }
     }
 
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
+        textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                runOnUiThread { voiceStatus?.invoke("Speaking…") }
+            }
+            override fun onDone(utteranceId: String?) {
+                runOnUiThread { voiceStatus?.invoke("Finished speaking.") }
+            }
+            @Deprecated("Deprecated by Android")
+            override fun onError(utteranceId: String?) {
+                runOnUiThread { voiceStatus?.invoke("Speech output failed.") }
+            }
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                runOnUiThread { voiceStatus?.invoke("Speech output failed (code $errorCode).") }
+            }
+        })
         if (!ttsReady) voiceStatus?.invoke("Text-to-speech engine could not start.")
     }
 
@@ -73,6 +88,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         onText: (String) -> Unit,
         onStatus: (String) -> Unit
     ) {
+        if (!VoiceLanguages.isSupported(languageTag)) {
+            onStatus("Choose Punjabi, Hindi or English before speaking.")
+            return
+        }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -81,11 +100,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             return
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            onStatus("No speech recognition service is installed on this device.")
+            onStatus("No speech recognition service is installed. You can type instead.")
             return
         }
 
         try {
+            speechRecognizer?.cancel()
             speechRecognizer?.destroy()
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).also { recognizer ->
                 recognizer.setRecognitionListener(object : RecognitionListener {
@@ -95,7 +115,18 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     override fun onBufferReceived(buffer: ByteArray?) = Unit
                     override fun onEndOfSpeech() = onStatus("Processing speech…")
                     override fun onError(error: Int) {
-                        onStatus("Voice recognition error ($error). Check language and offline speech settings.")
+                        val message = when (error) {
+                            SpeechRecognizer.ERROR_AUDIO -> "Microphone audio error. Try again."
+                            SpeechRecognizer.ERROR_CLIENT -> "Voice input was cancelled or unavailable."
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission is required."
+                            SpeechRecognizer.ERROR_NETWORK,
+                            SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Speech service needs a network connection or offline language pack."
+                            SpeechRecognizer.ERROR_NO_MATCH,
+                            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected. Please try again."
+                            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice recognition is busy. Try again shortly."
+                            else -> "Voice recognition failed (code $error)."
+                        }
+                        onStatus(message)
                     }
                     override fun onResults(results: Bundle?) {
                         val spoken = results
@@ -103,7 +134,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                             ?.firstOrNull()
                         if (!spoken.isNullOrBlank()) {
                             onText(spoken)
-                            onStatus("Voice captured.")
+                            onStatus("Voice captured. Review the text before sending.")
                         } else onStatus("No speech was recognized. Please try again.")
                     }
                     override fun onPartialResults(partialResults: Bundle?) = Unit
@@ -124,7 +155,16 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun stopVoiceInput() {
+        speechRecognizer?.stopListening()
+        voiceStatus?.invoke("Stopped listening.")
+    }
+
     private fun speakReply(text: String, languageTag: String, onStatus: (String) -> Unit) {
+        if (!VoiceLanguages.isSupported(languageTag)) {
+            onStatus("Choose Punjabi, Hindi or English for voice output.")
+            return
+        }
         val engine = textToSpeech
         if (!ttsReady || engine == null) {
             onStatus("Text-to-speech is not ready on this device.")
@@ -137,16 +177,29 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             onStatus("This voice is not installed. Install the language voice in Android settings.")
             return
         }
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rudra_reply")
-        onStatus("Speaking…")
+        if (languageResult == TextToSpeech.LANG_AVAILABLE ||
+            languageResult == TextToSpeech.LANG_COUNTRY_AVAILABLE ||
+            languageResult == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE
+        ) {
+            engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rudra_reply")
+            onStatus("Preparing voice reply…")
+        }
+    }
+
+    private fun stopSpeaking() {
+        textToSpeech?.stop()
+        voiceStatus?.invoke("Speech stopped.")
     }
 
     override fun onDestroy() {
+        speechRecognizer?.cancel()
         speechRecognizer?.destroy()
         speechRecognizer = null
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         textToSpeech = null
+        pendingVoiceStart = null
+        voiceStatus = null
         super.onDestroy()
     }
 }
@@ -154,11 +207,13 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 @Composable
 private fun RudraApp(
     onListen: (String, (String) -> Unit, (String) -> Unit) -> Unit,
-    onSpeak: (String, String, (String) -> Unit) -> Unit
+    onStopListening: () -> Unit,
+    onSpeak: (String, String, (String) -> Unit) -> Unit,
+    onStopSpeaking: () -> Unit
 ) {
     var prompt by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Voice input and spoken replies are available when supported by your Android speech services.") }
-    var language by remember { mutableStateOf("pa-IN") }
+    var status by remember { mutableStateOf("Voice input and spoken replies use installed Android speech services.") }
+    var language by remember { mutableStateOf(VoiceLanguages.supported.first().tag) }
     val messages = remember {
         mutableStateListOf("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਰੁਦ੍ਰ ਹਾਂ। Ask me in Punjabi, Hindi or English.")
     }
@@ -176,9 +231,11 @@ private fun RudraApp(
                     Text(status, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodySmall)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { language = "pa-IN" }) { Text("ਪੰਜਾਬੀ") }
-                    Button(onClick = { language = "hi-IN" }) { Text("हिन्दी") }
-                    Button(onClick = { language = "en-IN" }) { Text("English") }
+                    VoiceLanguages.supported.forEach { voice ->
+                        Button(onClick = { language = voice.tag }) {
+                            Text(if (language == voice.tag) "✓ ${voice.label}" else voice.label)
+                        }
+                    }
                 }
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -202,21 +259,27 @@ private fun RudraApp(
                         onListen(language, { recognized -> prompt = recognized }, { status = it })
                     }) { Text("🎙 Speak") }
                     Button(onClick = {
+                        onStopListening()
+                        status = "Stopping voice input…"
+                    }) { Text("Stop mic") }
+                    Button(onClick = {
                         val question = prompt.trim()
                         if (question.isNotEmpty()) {
                             messages.add("You: $question")
-                            val reply = "Rudra: Local AI model is not connected in this build yet."
-                            messages.add(reply)
+                            messages.add("Rudra: Local AI model is not connected in this build yet.")
                             prompt = ""
                             status = "Voice UI ready • Local inference integration pending"
                         }
                     }) { Text("Send") }
                 }
                 if (lastReply != null) {
-                    Button(onClick = {
-                        onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it }
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Text("🔊 Speak last reply")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it }
+                        }) { Text("🔊 Speak reply") }
+                        Button(onClick = {
+                            onStopSpeaking()
+                        }) { Text("Stop voice") }
                     }
                 }
             }
