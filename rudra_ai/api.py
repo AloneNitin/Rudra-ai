@@ -1,23 +1,43 @@
-"""Optional HTTP API. Install with: pip install '.[api]'"""
-from fastapi import FastAPI, HTTPException
+"""Optional localhost HTTP API."""
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel
 from .assistant import RudraAssistant
 from .config import RudraConfig
+from .knowledge import KnowledgeError
 
-app = FastAPI(title="Rudra AI API", version="0.1.0")
-assistant = RudraAssistant(RudraConfig.from_env())
+app=FastAPI(title="Rudra AI API",version="0.2.0")
+assistant=RudraAssistant(RudraConfig.from_env())
+
 class ChatRequest(BaseModel):
-    message: str
-class ChatResponse(BaseModel):
-    answer: str
-    language: str
-    provider: str
-    model: str
+    message:str
+    remember:bool=False
+class SearchRequest(BaseModel):
+    query:str
 
 @app.get("/health")
-def health(): return {"status":"ok","service":"rudra-ai"}
+def health(): return {"status":"ok","service":"rudra-ai","provider":"local-ollama"}
 
-@app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
-    try: return assistant.chat(request.message)
-    except Exception as exc: raise HTTPException(status_code=503, detail=str(exc)) from exc
+@app.post("/chat")
+def chat(request:ChatRequest):
+    try: return assistant.chat(request.message,remember=request.remember)
+    except Exception as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
+
+@app.get("/knowledge")
+def list_knowledge(): return {"documents":assistant.knowledge.list_documents()}
+
+@app.post("/knowledge/upload")
+async def upload_knowledge(file:UploadFile=File(...),approved:bool=Form(False)):
+    if not approved: raise HTTPException(status_code=403,detail="Explicit approval is required to add this file.")
+    try:
+        raw=await file.read(25*1024*1024+1)
+        return assistant.knowledge.add_file(file.filename or "upload.txt",raw,approved=True)
+    except (KnowledgeError,PermissionError) as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
+    finally: await file.close()
+
+@app.post("/knowledge/search")
+def search_knowledge(request:SearchRequest): return {"results":assistant.knowledge.search(request.query)}
+
+@app.delete("/knowledge/{name}")
+def delete_knowledge(name:str,approved:bool=False):
+    if not approved: raise HTTPException(status_code=403,detail="Explicit approval is required to delete a knowledge file.")
+    return {"deleted":assistant.knowledge.delete_document(name,approved=True)}
