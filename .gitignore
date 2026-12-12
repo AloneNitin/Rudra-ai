@@ -15,3 +15,8 @@ build/
 
 # Large, locally supplied model files (never commit model weights)
 app/model-assets/
+
+# Downloaded training data stays local; never commit raw corpora
+rudra_training/
+*.jsonl
+*.manifest.json
