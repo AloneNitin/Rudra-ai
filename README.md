@@ -15,7 +15,12 @@ Requires Python 3.10+ and local Ollama.
 
 Rudra uses local Ollama by default. OpenAI, Gemini and Anthropic cloud-provider use is disabled to comply with the individually approved no-paid-API rule. No cloud model is used as a fallback.
 
-## Knowledge files
+## Knowledge sources
+
+The curated source catalogue is at [knowledge_sources/catalog.json](knowledge_sources/catalog.json). It currently covers general reference, education, books, research metadata, health research, Indian government/statistical/education sources, global datasets, agriculture, geography, biodiversity, science, food and user-approved files.
+
+**Important:** this is a discovery catalogue, not a downloader or a claim that every listed item is freely reusable. Each source is marked as catalogue-only, metadata-only or requiring item-level licence review. Rudra must show the exact source, licence, attribution and size and obtain user approval before downloading or indexing content. Do not scrape entire sites or redistribute copyrighted content. The catalogue is designed to be extended with reviewed source manifests and small, resumable knowledge packs.
+
 
 The local SQLite knowledge library supports TXT, Markdown, CSV, JSON and HTML directly. PDF support requires pypdf; DOCX support requires python-docx. Install optional parsers with pip install -e ".[documents]".
 
