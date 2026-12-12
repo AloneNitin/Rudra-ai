@@ -20,3 +20,6 @@ rudra = "rudra_ai.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["rudra_ai*"]
+
+[tool.setuptools.package-data]
+rudra_ai = ["knowledge_sources.json"]
