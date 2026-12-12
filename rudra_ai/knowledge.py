@@ -40,7 +40,7 @@ class KnowledgeStore:
             doc=Document(io.BytesIO(raw)); return [(None,"\n".join(p.text for p in doc.paragraphs))]
         text=raw.decode("utf-8-sig")
         if ext in (".html",".htm"):
-            text=re.sub(r"(?is)<(script|style).*?>.*?</\\1>"," ",text)
+            text=re.sub(r"(?is)<(script|style).*?>.*?</\1>"," ",text)
             text=html.unescape(re.sub(r"(?s)<[^>]+>"," ",text))
         elif ext==".json":
             try: text=json.dumps(json.loads(text),ensure_ascii=False,indent=2)
