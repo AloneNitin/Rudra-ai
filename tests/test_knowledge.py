@@ -22,6 +22,12 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(self.store.add_file("renamed.txt",raw,approved=True)["status"],"duplicate")
     def test_unsupported_file(self):
         with self.assertRaises(KnowledgeError): self.store.add_file("bad.exe",b"x",approved=True)
+    def test_backup_contains_indexed_documents(self):
+        self.store.add_file("backup.txt",b"backup searchable text",approved=True)
+        backup_path=str(Path(self.tmp.name)/"backup.db")
+        self.store.backup(backup_path)
+        copy=KnowledgeStore(backup_path)
+        self.assertEqual(copy.list_documents()[0]["name"],"backup.txt")
     def test_delete_requires_approval(self):
         self.store.add_file("a.md",b"hello",approved=True)
         with self.assertRaises(PermissionError): self.store.delete_document("a.md")
