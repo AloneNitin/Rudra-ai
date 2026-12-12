@@ -224,98 +224,241 @@ private fun RudraApp(
 ) {
     val scope = rememberCoroutineScope()
     var prompt by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Voice input and spoken replies use installed Android speech services.") }
+    var status by remember { mutableStateOf("Private voice assistant • Punjabi, Hindi and English") }
     var language by remember { mutableStateOf(VoiceLanguages.supported.first().tag) }
     var knowledgeQuery by remember { mutableStateOf("") }
     var knowledgeHits by remember { mutableStateOf(emptyList<KnowledgeHit>()) }
+    var selectedTab by remember { mutableStateOf("Chat") }
     val messages = remember {
-        mutableStateListOf("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਰੁਦ੍ਰ ਹਾਂ। Ask me in Punjabi, Hindi or English.")
+        mutableStateListOf("ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਰੁਦ੍ਰ ਹਾਂ। Ask me anything in Punjabi, Hindi or English.")
     }
     val lastReply = messages.lastOrNull { it.startsWith("Rudra:") }
+    val suggestions = listOf("Explain a difficult topic", "Write something for me", "Help me learn Punjabi", "Summarise my documents")
+    val ink = androidx.compose.ui.graphics.Color(0xFF172033)
+    val muted = androidx.compose.ui.graphics.Color(0xFF68748A)
+    val accent = androidx.compose.ui.graphics.Color(0xFF6658D3)
+    val canvas = androidx.compose.ui.graphics.Color(0xFFF5F6FA)
 
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
+    MaterialTheme(
+        colorScheme = androidx.compose.material3.lightColorScheme(
+            primary = accent,
+            onPrimary = androidx.compose.ui.graphics.Color.White,
+            background = canvas,
+            surface = androidx.compose.ui.graphics.Color.White,
+            onSurface = ink
+        )
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = canvas) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("Rudra AI", style = MaterialTheme.typography.headlineLarge)
-                Text("Punjabi-first • Private • Voice-enabled interface", style = MaterialTheme.typography.bodyMedium)
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Text(status, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodySmall)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VoiceLanguages.supported.forEach { voice ->
-                        Button(onClick = { language = voice.tag }) {
-                            Text(if (language == voice.tag) "✓ ${voice.label}" else voice.label)
-                        }
-                    }
-                }
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    items(messages) { message ->
-                        Card(modifier = Modifier.fillMaxWidth()) { Text(message, modifier = Modifier.padding(12.dp)) }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("RUDRA", style = MaterialTheme.typography.labelLarge, color = accent)
+                        Text("Your AI companion", style = MaterialTheme.typography.titleLarge, color = ink)
+                    }
+                    Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                        Text("✦  AI", modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = accent)
                     }
                 }
-                OutlinedTextField(
-                    value = prompt, onValueChange = { prompt = it },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("Message Rudra") },
-                    placeholder = { Text("ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…") }
-                )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onListen(language, { recognized -> prompt = recognized }, { status = it }) }) { Text("🎙 Speak") }
-                    Button(onClick = { onStopListening(); status = "Stopping voice input…" }) { Text("Stop mic") }
-                    Button(onClick = {
-                        val question = prompt.trim()
-                        if (question.isNotEmpty()) {
-                            messages.add("You: $question")
-                            prompt = ""
-                            scope.launch {
-                                val matches = withContext(Dispatchers.IO) { onSearchKnowledge(question) }
-                                if (matches.isEmpty()) {
-                                    messages.add("Rudra: I cannot answer yet because the local AI model is not connected. You can add documents and search them below.")
-                                } else {
-                                    messages.add("Rudra knowledge matches (not a generated answer):")
-                                    matches.forEach { hit ->
-                                        messages.add("Source: ${hit.document}, line ${hit.line}\\n${hit.excerpt}")
+                Text(status, style = MaterialTheme.typography.bodySmall, color = muted)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    VoiceLanguages.supported.forEach { voice ->
+                        androidx.compose.material3.FilterChip(
+                            selected = language == voice.tag,
+                            onClick = { language = voice.tag },
+                            label = { Text(voice.label) }
+                        )
+                    }
+                }
+
+                when (selectedTab) {
+                    "Chat" -> {
+                        if (messages.size == 1) {
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text("ਸਤ ਸ੍ਰੀ ਅਕਾਲ 👋", style = MaterialTheme.typography.headlineMedium, color = ink)
+                                Text("What would you like to explore today?", style = MaterialTheme.typography.titleMedium, color = muted)
+                                androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp))
+                                suggestions.forEach { suggestion ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+                                    ) {
+                                        androidx.compose.foundation.clickable(onClick = { prompt = suggestion }) {
+                                            Text("✧   $suggestion", modifier = Modifier.fillMaxWidth().padding(16.dp), color = ink)
+                                        }
                                     }
-                                    messages.add("Note: These are retrieved excerpts, not a model-generated answer.")
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                items(messages) { message ->
+                                    val isUser = message.startsWith("You:")
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
+                                    ) {
+                                        Card(
+                                            modifier = Modifier.fillMaxWidth(if (isUser) 0.88f else 1f),
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                            colors = androidx.compose.material3.CardDefaults.cardColors(
+                                                containerColor = if (isUser) androidx.compose.ui.graphics.Color(0xFFEAE8FF) else androidx.compose.ui.graphics.Color.White
+                                            )
+                                        ) {
+                                            Text(
+                                                message.removePrefix("You: ").removePrefix("Rudra: "),
+                                                modifier = Modifier.padding(14.dp),
+                                                color = ink
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }) { Text("Send") }
-                }
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Private knowledge • ${knowledgeDocuments.size}/50 files")
-                            Button(onClick = onImportKnowledge) { Text("Add file") }
-                        }
-                        Text(knowledgeStatus, style = MaterialTheme.typography.bodySmall)
-                        OutlinedTextField(
-                            value = knowledgeQuery, onValueChange = { knowledgeQuery = it },
-                            modifier = Modifier.fillMaxWidth(), label = { Text("Search imported knowledge") }
-                        )
-                        Button(onClick = {
-                            val query = knowledgeQuery
-                            scope.launch {
-                                knowledgeHits = withContext(Dispatchers.IO) { onSearchKnowledge(query) }
+                        if (lastReply != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                androidx.compose.material3.OutlinedButton(onClick = {
+                                    onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it }
+                                }) { Text("🔊 Read aloud") }
+                                androidx.compose.material3.OutlinedButton(onClick = onStopSpeaking) { Text("Stop voice") }
                             }
-                        }) { Text("Search knowledge") }
-                        knowledgeHits.forEach { hit ->
-                            Text("${hit.document} • line ${hit.line}\n${hit.excerpt}", style = MaterialTheme.typography.bodySmall)
                         }
-                        if (knowledgeHits.isEmpty() && knowledgeDocuments.isNotEmpty()) {
-                            Text("Imported: ${knowledgeDocuments.joinToString { it.title }}", style = MaterialTheme.typography.bodySmall)
+                    }
+                    "Explore" -> {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Explore with Rudra", style = MaterialTheme.typography.headlineSmall, color = ink)
+                            Text("Choose a starting point. Rudra will be honest when a feature or model is not available.", color = muted)
+                            suggestions.forEach { item ->
+                                Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                                    androidx.compose.foundation.clickable(onClick = { selectedTab = "Chat"; prompt = item }) {
+                                        Text("✦   $item", modifier = Modifier.fillMaxWidth().padding(17.dp), color = ink)
+                                    }
+                                }
+                            }
+                            Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Voice chat", style = MaterialTheme.typography.titleMedium, color = ink)
+                                    Text("Speak in Punjabi, Hindi or English using the speech services installed on your Android phone.", color = muted)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { selectedTab = "Chat"; onListen(language, { prompt = it }, { status = it }) }) { Text("🎙 Start") }
+                                        androidx.compose.material3.OutlinedButton(onClick = onStopListening) { Text("Stop") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    "Library" -> {
+                        Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Your private knowledge", style = MaterialTheme.typography.headlineSmall, color = ink)
+                            Text("${knowledgeDocuments.size} / 50 files • Stored on this device", color = muted)
+                            Button(onClick = onImportKnowledge) { Text("＋ Add documents") }
+                            Text(knowledgeStatus, style = MaterialTheme.typography.bodySmall, color = muted)
+                            OutlinedTextField(
+                                value = knowledgeQuery, onValueChange = { knowledgeQuery = it },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("Search your files") },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                            )
+                            Button(onClick = {
+                                val query = knowledgeQuery
+                                scope.launch { knowledgeHits = withContext(Dispatchers.IO) { onSearchKnowledge(query) } }
+                            }) { Text("Search library") }
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                items(knowledgeHits) { hit ->
+                                    Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) {
+                                        Column(Modifier.padding(12.dp)) {
+                                            Text(hit.document, style = MaterialTheme.typography.labelLarge, color = accent)
+                                            Text("Line ${hit.line}", style = MaterialTheme.typography.labelSmall, color = muted)
+                                            Text(hit.excerpt, color = ink)
+                                        }
+                                    }
+                                }
+                                items(knowledgeDocuments) { document ->
+                                    Text("📄  ${document.title}", color = muted)
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Rudra settings", style = MaterialTheme.typography.headlineSmall, color = ink)
+                            Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Privacy first", style = MaterialTheme.typography.titleMedium, color = ink)
+                                    Text("Your imported documents remain in this app's private storage. No automatic upload or model training.", color = muted)
+                                }
+                            }
+                            Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Current capability", style = MaterialTheme.typography.titleMedium, color = ink)
+                                    Text("Document search and Android voice services are available. A local generative AI model is not connected yet.", color = muted)
+                                }
+                            }
+                            Text("Selected language: $language", color = muted)
                         }
                     }
                 }
-                if (lastReply != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onSpeak(lastReply.removePrefix("Rudra:").trim(), language) { status = it } }) { Text("🔊 Speak reply") }
-                        Button(onClick = { onStopSpeaking() }) { Text("Stop voice") }
+
+                if (selectedTab == "Chat") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = prompt, onValueChange = { prompt = it },
+                            modifier = Modifier.weight(1f),
+                            placeholder = { Text("Ask Rudra anything…") },
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+                            maxLines = 4
+                        )
+                        Button(onClick = {
+                            onListen(language, { prompt = it }, { status = it })
+                        }) { Text("🎙") }
+                        Button(onClick = {
+                            val question = prompt.trim()
+                            if (question.isNotEmpty()) {
+                                messages.add("You: $question")
+                                prompt = ""
+                                scope.launch {
+                                    val matches = withContext(Dispatchers.IO) { onSearchKnowledge(question) }
+                                    if (matches.isEmpty()) {
+                                        messages.add("Rudra: I cannot generate an answer yet because the local AI model is not connected. You can still search your private library.")
+                                    } else {
+                                        messages.add("Rudra: I found matching passages in your files. These are retrieved excerpts, not a generated answer.")
+                                        matches.forEach { hit -> messages.add("Source: ${hit.document}, line ${hit.line}\n${hit.excerpt}") }
+                                    }
+                                }
+                            }
+                        }) { Text("↑") }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    listOf("Chat", "Explore", "Library", "Profile").forEach { tab ->
+                        androidx.compose.material3.TextButton(onClick = { selectedTab = tab }) {
+                            Text(
+                                text = (if (selectedTab == tab) "● " else "") + when (tab) {
+                                    "Chat" -> "⌂ Chat"
+                                    "Explore" -> "✧ Explore"
+                                    "Library" -> "▤ Library"
+                                    else -> "◉ Profile"
+                                },
+                                color = if (selectedTab == tab) accent else muted
+                            )
+                        }
                     }
                 }
             }
