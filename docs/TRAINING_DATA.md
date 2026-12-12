@@ -24,7 +24,7 @@ A manual GitHub Actions workflow is provided at `.github/workflows/rudra-trainin
 6. English:
    `python -m rudra_ai.cli --download-indiccorp ./rudra_training/indiccorp-english.jsonl --language-split en --max-rows 5000 --max-mb 20`
 
-The JSONL file and adjacent manifest stay on the phone. The default limits are intentionally small. Increase only after checking storage, data quality and dataset terms. The optional `datasets` package can be large; this is not part of the Android APK.
+The JSONL file and adjacent manifest stay on the phone. The full Hugging Face dataset listing reports roughly 481 million rows and about 275 GB total, so do not attempt to download the full corpus to this phone. The default limits are intentionally small. Increase only after checking storage, data quality and dataset terms. The optional `datasets` package can be large; this is not part of the Android APK.
 
 ## Other useful open resources
 
