@@ -12,3 +12,6 @@ venv/
 dist/
 build/
 *.egg-info/
+
+# Large, locally supplied model files (never commit model weights)
+app/model-assets/
