@@ -57,8 +57,14 @@ def download_indiccorp_sample(output_path, language_split="pa_Guru", max_rows=50
     try:
         stream = dataset_loader(
             DATASET_ID, CONFIGURATION, data_dir=f"data/{language_split}",
-            split="train", streaming=True
+            streaming=True
         )
+        if hasattr(stream, "keys"):
+            available = list(stream.keys())
+            if not available:
+                raise TrainingDataError("Dataset returned no splits for the selected language")
+            chosen = "train" if "train" in available else available[0]
+            stream = stream[chosen]
         with temp.open("w", encoding="utf-8", newline="\n") as handle:
             for row in stream:
                 value = row.get("text") if isinstance(row, dict) else None
