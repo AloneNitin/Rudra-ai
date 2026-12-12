@@ -38,11 +38,11 @@ def knowledge_source_detail(source_id:str):
 def list_knowledge(): return {"documents":assistant.knowledge.list_documents()}
 
 @app.post("/knowledge/upload")
-async def upload_knowledge(file:UploadFile=File(...),approved:bool=Form(False)):
+async def upload_knowledge(file:UploadFile=File(...),approved:bool=Form(False),source_id:str|None=Form(None),source_title:str|None=Form(None),source_url:str|None=Form(None),licence:str|None=Form(None),attribution:str|None=Form(None),licence_reviewed:bool=Form(False)):
     if not approved: raise HTTPException(status_code=403,detail="Explicit approval is required to add this file.")
     try:
         raw=await file.read(25*1024*1024+1)
-        return assistant.knowledge.add_file(file.filename or "upload.txt",raw,approved=True)
+        return assistant.knowledge.add_file(file.filename or "upload.txt",raw,approved=True,source_id=source_id,source_title=source_title,source_url=source_url,licence=licence,attribution=attribution,licence_reviewed=licence_reviewed)
     except (KnowledgeError,PermissionError) as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
     finally: await file.close()
 
