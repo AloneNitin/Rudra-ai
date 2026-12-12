@@ -7,6 +7,18 @@ import json
 import os
 from pathlib import Path
 
+DATASET_CATALOG_PATH = Path(__file__).with_name("training_datasets.json")
+
+def list_training_datasets():
+    """Return reviewed dataset metadata without downloading any content."""
+    try:
+        data = json.loads(DATASET_CATALOG_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise TrainingDataError("Training dataset catalogue is unavailable or invalid") from exc
+    if data.get("schema_version") != 1 or not isinstance(data.get("datasets"), list):
+        raise TrainingDataError("Unsupported training dataset catalogue schema")
+    return [dict(item) for item in data["datasets"]]
+
 DATASET_ID = "ai4bharat/IndicCorpV2"
 CONFIGURATION = "indiccorp_v2"
 LICENSE = "CC0-1.0"
