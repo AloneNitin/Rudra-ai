@@ -31,6 +31,7 @@ data class KnowledgeHit(
  * storage; no network access or model training is performed.
  */
 class KnowledgeLibrary(context: Context) {
+    private val resolver = context.contentResolver
     private val directory = File(context.filesDir, "knowledge").apply { mkdirs() }
 
     companion object {
@@ -45,7 +46,6 @@ class KnowledgeLibrary(context: Context) {
     }
 
     fun import(uri: Uri): String {
-        val resolver = directoryContextResolver ?: return "Knowledge storage is unavailable."
         return try {
             val title = displayName(resolver, uri)
             val extension = title.substringAfterLast('.', "").lowercase(Locale.ROOT)
@@ -208,6 +208,4 @@ class KnowledgeLibrary(context: Context) {
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-    // Set by the owning Activity immediately after construction.
-    var directoryContextResolver: android.content.ContentResolver? = null
 }
