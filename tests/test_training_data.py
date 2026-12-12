@@ -2,13 +2,20 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from rudra_ai.training_data import download_indiccorp_sample, TrainingDataError
+from rudra_ai.training_data import download_indiccorp_sample, TrainingDataError, list_training_datasets
 
 class TrainingDataTests(unittest.TestCase):
     def fake_loader(self, *args, **kwargs):
         self.loader_args = (args, kwargs)
         return iter([{"text": "ਪੰਜਾਬੀ ਭਾਸ਼ਾ"}, {"text": "हिन्दी भाषा"},
                      {"text": "English language"}, {"text": ""}])
+
+    def test_training_catalogue_has_unique_ids_and_indic_sources(self):
+        entries = list_training_datasets()
+        ids = [entry["id"] for entry in entries]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("indiccorp_v2", ids)
+        self.assertIn("common_voice_27_pa_in", ids)
 
     def test_requires_explicit_approval(self):
         with tempfile.TemporaryDirectory() as folder:
