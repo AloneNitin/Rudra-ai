@@ -6,6 +6,10 @@ The dataset catalogue is in `training_datasets/catalog.json` and is bundled with
 
 The first bounded downloader supports **AI4Bharat IndicCorp v2**. Its dataset card states CC0-1.0 for the released dataset. It contains raw text, including Punjabi, Hindi and English. This is a language pretraining corpus, not a curated factual knowledge base. The downloader streams only a user-selected language subset into a local JSONL staging file, with a hard row and byte limit and a provenance manifest. It does not train a model or put raw corpus data into Git or the APK.
 
+## One-tap GitHub Actions workflow from an Android phone
+
+A manual GitHub Actions workflow is provided at `.github/workflows/rudra-training-data.yml`. Open the repository on your phone, choose **Actions → Build small Rudra open training-data pack → Run workflow**, keep the default Punjabi / 1,000-row / 5 MiB sample or choose Hindi/English, then download the resulting artifact ZIP from that run. The workflow is manual-only; it does not fetch datasets on every commit. The artifact includes JSONL plus its licence/provenance manifest and expires after 14 days. After downloading, extract the pack into Rudra's private training-data storage. This staging pack is not yet wired into Android model fine-tuning.
+
 ## Android / Termux workflow
 
 1. Install Python in Termux and obtain the Rudra source checkout on the phone.
