@@ -339,10 +339,11 @@ private fun RudraApp(
                             Text("Explore with Rudra", style = MaterialTheme.typography.headlineSmall, color = ink)
                             Text("Choose a starting point. Rudra will be honest when a feature or model is not available.", color = muted)
                             suggestions.forEach { item ->
-                                Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
-                                    androidx.compose.foundation.clickable(onClick = { selectedTab = "Chat"; prompt = item }) {
-                                        Text("✦   $item", modifier = Modifier.fillMaxWidth().padding(17.dp), color = ink)
-                                    }
+                                Card(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                                    modifier = Modifier.fillMaxWidth().clickable(onClick = { selectedTab = "Chat"; prompt = item })
+                                ) {
+                                    Text("✦   $item", modifier = Modifier.fillMaxWidth().padding(17.dp), color = ink)
                                 }
                             }
                             Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
