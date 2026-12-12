@@ -148,7 +148,7 @@ class KnowledgeLibrary(context: Context) {
             file.useLines(Charsets.UTF_8) { lines ->
                 lines.forEachIndexed { index, line ->
                     val lower = line.lowercase(Locale.ROOT)
-                    val score = terms.sumOf { term -> if (lower.contains(term)) 1 else 0 }
+                    val score = terms.count { term -> lower.contains(term) }
                     if (score > 0) {
                         val excerpt = if (line.length > 260) line.take(257) + "…" else line
                         hits.add(KnowledgeHit(document.title, index + 1, excerpt, score))
