@@ -71,3 +71,6 @@ tasks.register("verifyBundledModel") {
         println("Bundled model assets: $total bytes across ${models.size} files")
     }
 }
+
+// A release build must never silently omit the promised bundled offline model.
+tasks.named("preReleaseBuild").configure { dependsOn("verifyBundledModel") }
