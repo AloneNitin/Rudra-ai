@@ -7,6 +7,12 @@ def main():
     parser=argparse.ArgumentParser(description="Rudra Punjabi-first local AI assistant")
     parser.add_argument("--once",help="Send one prompt and exit")
     parser.add_argument("--add-file",help="Add a knowledge file after interactive approval")
+    parser.add_argument("--source-id",help="Catalogue source ID for an external document")
+    parser.add_argument("--source-title",help="Title of the source item")
+    parser.add_argument("--source-url",help="URL of the source item")
+    parser.add_argument("--licence",help="Exact item licence")
+    parser.add_argument("--attribution",help="Creator or publisher attribution")
+    parser.add_argument("--confirm-licence-reviewed",action="store_true",help="Confirm exact item licence review")
     parser.add_argument("--search-knowledge",help="Search the local knowledge library")
     parser.add_argument("--list-knowledge",action="store_true",help="List indexed knowledge files")
     parser.add_argument("--list-sources",action="store_true",help="List curated knowledge sources (metadata only)")
@@ -25,7 +31,7 @@ def main():
         if confirm!="ADD": print("Not added."); return
         from pathlib import Path
         path=Path(args.add_file)
-        print(assistant.knowledge.add_file(path.name,path.read_bytes(),approved=True)); return
+        print(assistant.knowledge.add_file(path.name,path.read_bytes(),approved=True,source_id=args.source_id,source_title=args.source_title,source_url=args.source_url,licence=args.licence,attribution=args.attribution,licence_reviewed=args.confirm_licence_reviewed)); return
     if args.search_knowledge:
         for item in assistant.knowledge.search(args.search_knowledge):
             page=f", page {item['page']}" if item["page"] else ""
