@@ -94,6 +94,24 @@ class KnowledgeStore:
             rows=db.execute("SELECT d.name,d.added_at,d.source_type,COUNT(c.id) FROM documents d LEFT JOIN chunks c ON c.document_id=d.id GROUP BY d.id ORDER BY d.id DESC").fetchall()
         return [{"name":r[0],"added_at":r[1],"type":r[2],"chunks":r[3]} for r in rows]
 
+    def export(self):
+        """Export indexed documents and extracted text as portable JSON data."""
+        with self._db() as db:
+            rows=db.execute("SELECT d.name,d.digest,d.added_at,d.source_type,c.page,c.chunk_index,c.content FROM documents d JOIN chunks c ON c.document_id=d.id ORDER BY d.id,c.chunk_index").fetchall()
+        result={}
+        for name,digest,added,kind,page,index,content in rows:
+            item=result.setdefault(name,{"name":name,"sha256":digest,"added_at":added,"type":kind,"chunks":[]})
+            item["chunks"].append({"page":page,"index":index,"content":content})
+        return list(result.values())
+
+    def backup(self,destination):
+        """Create a consistent local SQLite backup at destination."""
+        target=sqlite3.connect(str(destination))
+        try:
+            with self._db() as source: source.backup(target)
+        finally: target.close()
+        return str(destination)
+
     def delete_document(self,name,approved=False):
         if not approved: raise PermissionError("Deleting knowledge requires explicit approval")
         with self._db() as db: return db.execute("DELETE FROM documents WHERE name=?",(name,)).rowcount>0
