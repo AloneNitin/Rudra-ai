@@ -38,3 +38,9 @@ The check rejects an empty model-assets folder and model payloads above a 1.35 G
 - Confirm the exact model revision, licence and redistribution rights before embedding weights in a distributable APK.
 - A large sideloadable APK is not the same as a Play Store-ready package; store distribution has separate size and delivery constraints.
 - A 6 GB RAM phone may not run a model just because its files fit in the APK. The selected model/runtime must be benchmarked on the actual handset.
+
+## Local model integration groundwork
+
+The Android source now defines a `LocalInferenceEngine` contract and a streaming SHA-256 verifier for a supplied `.gguf` file. The verifier rejects missing files, non-GGUF files, missing/invalid checksums, mismatched checksums and files above the configured 1.35 GB model budget. It streams the hash and does not read the full model into RAM.
+
+This is a security and integration boundary only. **There is not yet a llama.cpp/MediaPipe/ExecuTorch inference backend, tokenizer integration, model download manager, or generated-answer path.** The app must not report a model as loaded until a real backend implements the contract and passes device tests. The checksum must come from a reviewed model manifest; a checksum alone does not establish model licence or safety.
