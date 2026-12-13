@@ -296,7 +296,6 @@ private fun RudraApp(
                                         }
                                     }
                                 }
-                            }
                         } else {
                             LazyColumn(
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
