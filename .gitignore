@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Large, locally supplied model files (never commit model weights)
+app/model-assets/
+
+# Downloaded training data stays local; never commit raw corpora
+rudra_training/
+*.jsonl
+*.manifest.json

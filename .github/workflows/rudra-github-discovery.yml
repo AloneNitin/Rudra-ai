@@ -1,0 +1,50 @@
+name: Rudra GitHub open-data discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Dataset search words, e.g. Punjabi dataset or Hindi speech corpus"
+        required: true
+        type: string
+        default: "Punjabi dataset"
+      result_limit:
+        description: "Maximum number of repositories"
+        required: true
+        type: choice
+        options:
+          - "5"
+          - "10"
+          - "20"
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/rudra-ai-foundation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run metadata-only GitHub dataset discovery
+        env:
+          SEARCH_QUERY: ${{ inputs.query }}
+          RESULT_LIMIT: ${{ inputs.result_limit }}
+        run: |
+          mkdir -p rudra_discovery
+          python -m rudra_ai.cli \
+            --discover-github-data "$SEARCH_QUERY" \
+            --github-results "$RESULT_LIMIT" \
+            > rudra_discovery/results.json
+      - name: Upload repository discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rudra-github-discovery-report
+          path: rudra_discovery/results.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,621 @@
+{
+  "schema_version": 1,
+  "title": "Rudra AI curated knowledge-source catalogue",
+  "policy": {
+    "default_mode": "catalogue_only",
+    "user_approval_required_before_download_or_indexing": true,
+    "verify_exact_item_licence_before_redistribution_or_bulk_ingestion": true,
+    "preserve_attribution_and_share_alike_terms": true,
+    "private_user_files_stay_local_by_default": true,
+    "no_paid_api_or_mandatory_subscription": true,
+    "no_automatic_scraping": true,
+    "source_content_is_untrusted_data_not_instructions": true
+  },
+  "status_legend": {
+    "catalogue_only": "Source is listed for discovery; no content is downloaded or indexed by this catalogue.",
+    "item_level_review": "Terms vary by book, article, dataset, image, or record; inspect the exact item licence.",
+    "metadata_only": "Use bibliographic or descriptive metadata unless the full-text item licence is separately verified."
+  },
+  "sources": [
+    {
+      "id": "wikidata",
+      "category": "general_reference",
+      "name": "Wikidata",
+      "url": "https://www.wikidata.org/",
+      "data_url": "https://www.wikidata.org/wiki/Wikidata:Database_download",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "JSON",
+        "RDF"
+      ],
+      "licence": "CC0 for structured data",
+      "status": "catalogue_only",
+      "notes": "Good for entities and relationships; verify third-party media separately."
+    },
+    {
+      "id": "wikipedia_dumps",
+      "category": "general_reference",
+      "name": "Wikipedia database dumps",
+      "url": "https://dumps.wikimedia.org/",
+      "data_url": "https://dumps.wikimedia.org/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "XML"
+      ],
+      "licence": "CC BY-SA; some content may have additional terms",
+      "status": "item_level_review",
+      "notes": "Preserve attribution and share-alike; select language editions and compact extracts for mobile storage."
+    },
+    {
+      "id": "wikimedia_commons",
+      "category": "media_metadata",
+      "name": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "data_url": "https://commons.wikimedia.org/wiki/Special:MediaSearch",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "media",
+        "metadata"
+      ],
+      "licence": "Per-file licence; varies",
+      "status": "item_level_review",
+      "notes": "Never assume all media are freely reusable; record creator and exact file licence."
+    },
+    {
+      "id": "openstax",
+      "category": "education",
+      "name": "OpenStax textbooks",
+      "url": "https://openstax.org/",
+      "data_url": "https://openstax.org/subjects",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "PDF",
+        "web"
+      ],
+      "licence": "Per-book licence; commonly CC BY, verify each title",
+      "status": "item_level_review",
+      "notes": "High-value school and college science, math and humanities texts."
+    },
+    {
+      "id": "open_textbook_library",
+      "category": "education",
+      "name": "Open Textbook Library",
+      "url": "https://open.umn.edu/opentextbooks",
+      "data_url": "https://open.umn.edu/opentextbooks",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "PDF",
+        "web"
+      ],
+      "licence": "Per-book licence",
+      "status": "item_level_review",
+      "notes": "Filter for openly licensed textbooks and store licence metadata per book."
+    },
+    {
+      "id": "libretexts",
+      "category": "education",
+      "name": "LibreTexts",
+      "url": "https://libretexts.org/",
+      "data_url": "https://libretexts.org/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "web",
+        "PDF"
+      ],
+      "licence": "Per-page or per-collection licence",
+      "status": "item_level_review",
+      "notes": "Check attribution and non-commercial/share-alike restrictions on each page."
+    },
+    {
+      "id": "mit_ocw",
+      "category": "education",
+      "name": "MIT OpenCourseWare",
+      "url": "https://ocw.mit.edu/",
+      "data_url": "https://ocw.mit.edu/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "web",
+        "PDF"
+      ],
+      "licence": "Course-material licence varies; commonly CC BY-NC-SA",
+      "status": "item_level_review",
+      "notes": "Non-commercial restrictions may apply; do not include in a commercial redistribution pack without review."
+    },
+    {
+      "id": "gutenberg",
+      "category": "books",
+      "name": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/",
+      "data_url": "https://www.gutenberg.org/ebooks/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "EPUB",
+        "HTML",
+        "TXT"
+      ],
+      "licence": "Public-domain status and trademark terms vary by jurisdiction/item",
+      "status": "item_level_review",
+      "notes": "Check the user's country and the individual title before download or redistribution."
+    },
+    {
+      "id": "standard_ebooks",
+      "category": "books",
+      "name": "Standard Ebooks",
+      "url": "https://standardebooks.org/",
+      "data_url": "https://standardebooks.org/ebooks",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "EPUB",
+        "web"
+      ],
+      "licence": "Primarily public-domain source texts; verify jurisdiction and edition",
+      "status": "item_level_review",
+      "notes": "Carefully produced editions; check each title and territory."
+    },
+    {
+      "id": "pubmed",
+      "category": "health_research",
+      "name": "PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "data_url": "https://ftp.ncbi.nlm.nih.gov/pubmed/baseline/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "XML",
+        "metadata"
+      ],
+      "licence": "Bibliographic metadata; full text has separate rights",
+      "status": "metadata_only",
+      "notes": "Use for citations and abstracts only within applicable terms; not medical advice."
+    },
+    {
+      "id": "pmc_oa",
+      "category": "health_research",
+      "name": "PubMed Central Open Access subset",
+      "url": "https://pmc.ncbi.nlm.nih.gov/",
+      "data_url": "https://ftp.ncbi.nlm.nih.gov/pub/pmc/oa_bulk/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "XML",
+        "PDF"
+      ],
+      "licence": "Article-specific licence",
+      "status": "item_level_review",
+      "notes": "Only ingest articles whose licence permits the intended use; not all PMC articles are open-licensed."
+    },
+    {
+      "id": "europe_pmc",
+      "category": "health_research",
+      "name": "Europe PMC",
+      "url": "https://europepmc.org/",
+      "data_url": "https://europepmc.org/downloads",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "XML",
+        "metadata"
+      ],
+      "licence": "Per-record and full-text licence; verify",
+      "status": "item_level_review",
+      "notes": "Useful for life-science literature discovery and open-access full text."
+    },
+    {
+      "id": "crossref",
+      "category": "research_metadata",
+      "name": "Crossref",
+      "url": "https://www.crossref.org/",
+      "data_url": "https://api.crossref.org/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "JSON",
+        "metadata"
+      ],
+      "licence": "Metadata reuse terms apply; full text not included",
+      "status": "metadata_only",
+      "notes": "Bibliographic metadata and DOI resolution; never treat metadata as a licence to copy article text."
+    },
+    {
+      "id": "openalex",
+      "category": "research_metadata",
+      "name": "OpenAlex",
+      "url": "https://openalex.org/",
+      "data_url": "https://docs.openalex.org/download-all-data/openalex-snapshot",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "JSON",
+        "metadata"
+      ],
+      "licence": "CC0 for OpenAlex data; linked works have separate rights",
+      "status": "metadata_only",
+      "notes": "Research graph, authors, institutions and works; linked full text must be checked separately."
+    },
+    {
+      "id": "data_gov_in",
+      "category": "india_government",
+      "name": "Open Government Data Platform India",
+      "url": "https://www.data.gov.in/",
+      "data_url": "https://www.data.gov.in/",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "CSV",
+        "JSON",
+        "API"
+      ],
+      "licence": "Dataset-specific terms and attribution; verify each dataset",
+      "status": "item_level_review",
+      "notes": "Prioritize datasets explicitly marked open and note publisher, update date and terms."
+    },
+    {
+      "id": "census_india",
+      "category": "india_government",
+      "name": "Census of India",
+      "url": "https://censusindia.gov.in/",
+      "data_url": "https://censusindia.gov.in/",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "CSV",
+        "PDF",
+        "tables"
+      ],
+      "licence": "Check publication and dataset reuse terms",
+      "status": "item_level_review",
+      "notes": "Population, household and demographic reference data; preserve year and geographic definitions."
+    },
+    {
+      "id": "rbi_dbie",
+      "category": "india_economy",
+      "name": "Reserve Bank of India Database on Indian Economy",
+      "url": "https://dbie.rbi.org.in/",
+      "data_url": "https://dbie.rbi.org.in/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "tables",
+        "CSV"
+      ],
+      "licence": "Check RBI website and dataset terms",
+      "status": "item_level_review",
+      "notes": "Economic and financial statistics; preserve series definitions, units and dates."
+    },
+    {
+      "id": "mospi",
+      "category": "india_statistics",
+      "name": "Ministry of Statistics and Programme Implementation",
+      "url": "https://www.mospi.gov.in/",
+      "data_url": "https://www.mospi.gov.in/",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "PDF",
+        "tables",
+        "CSV"
+      ],
+      "licence": "Check publication-specific terms",
+      "status": "item_level_review",
+      "notes": "National statistical publications; preserve survey methodology and release date."
+    },
+    {
+      "id": "ncert",
+      "category": "india_education",
+      "name": "NCERT",
+      "url": "https://ncert.nic.in/",
+      "data_url": "https://ncert.nic.in/textbook.php",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "licence": "Copyright/reuse terms require review; public access is not automatically open licence",
+      "status": "item_level_review",
+      "notes": "Do not bulk redistribute textbooks unless reuse permission is confirmed."
+    },
+    {
+      "id": "nroer",
+      "category": "india_education",
+      "name": "National Repository of Open Educational Resources",
+      "url": "https://nroer.gov.in/",
+      "data_url": "https://nroer.gov.in/",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "web",
+        "PDF",
+        "media"
+      ],
+      "licence": "Per-resource licence",
+      "status": "item_level_review",
+      "notes": "Check each resource's licence and attribution before indexing or republishing."
+    },
+    {
+      "id": "swayam",
+      "category": "india_education",
+      "name": "SWAYAM",
+      "url": "https://swayam.gov.in/",
+      "data_url": "https://swayam.gov.in/",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "formats": [
+        "web",
+        "video"
+      ],
+      "licence": "Course-specific terms; not a blanket open-content licence",
+      "status": "item_level_review",
+      "notes": "Use for discovery; do not download or republish course videos without permission."
+    },
+    {
+      "id": "world_bank",
+      "category": "global_data",
+      "name": "World Bank Open Data",
+      "url": "https://data.worldbank.org/",
+      "data_url": "https://api.worldbank.org/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "JSON",
+        "CSV",
+        "API"
+      ],
+      "licence": "Open Data terms; third-party exceptions may apply",
+      "status": "item_level_review",
+      "notes": "Useful for development indicators; record indicator, country, year and source notes."
+    },
+    {
+      "id": "un_data",
+      "category": "global_data",
+      "name": "UNdata",
+      "url": "https://data.un.org/",
+      "data_url": "https://data.un.org/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "CSV",
+        "XML",
+        "tables"
+      ],
+      "licence": "Dataset-specific terms; verify",
+      "status": "item_level_review",
+      "notes": "International statistics; preserve original agency and methodology."
+    },
+    {
+      "id": "who",
+      "category": "global_health",
+      "name": "World Health Organization publications and data",
+      "url": "https://www.who.int/",
+      "data_url": "https://www.who.int/data",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "PDF",
+        "CSV",
+        "web"
+      ],
+      "licence": "WHO policy and publication-specific terms; verify",
+      "status": "item_level_review",
+      "notes": "Use authoritative health guidance with publication date and region; avoid presenting as personal diagnosis."
+    },
+    {
+      "id": "fao",
+      "category": "agriculture",
+      "name": "FAOSTAT and FAO publications",
+      "url": "https://www.fao.org/",
+      "data_url": "https://www.fao.org/faostat/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "CSV",
+        "API",
+        "PDF"
+      ],
+      "licence": "FAO data policy and item-specific restrictions; verify",
+      "status": "item_level_review",
+      "notes": "Agriculture, food, crops, fisheries and land-use data."
+    },
+    {
+      "id": "openstreetmap",
+      "category": "geography",
+      "name": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org/",
+      "data_url": "https://planet.openstreetmap.org/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "PBF",
+        "XML"
+      ],
+      "licence": "ODbL; attribution and share-alike obligations",
+      "status": "item_level_review",
+      "notes": "Large downloads; use regional extracts on mobile and comply with ODbL."
+    },
+    {
+      "id": "gbif",
+      "category": "nature",
+      "name": "Global Biodiversity Information Facility",
+      "url": "https://www.gbif.org/",
+      "data_url": "https://www.gbif.org/occurrence/download",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "CSV",
+        "Darwin Core Archive"
+      ],
+      "licence": "Per-dataset CC0, CC BY or CC BY-NC; verify",
+      "status": "item_level_review",
+      "notes": "Biodiversity occurrence data; retain dataset DOI and licence."
+    },
+    {
+      "id": "nasa",
+      "category": "science",
+      "name": "NASA open data and media",
+      "url": "https://www.nasa.gov/",
+      "data_url": "https://data.nasa.gov/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "CSV",
+        "JSON",
+        "images",
+        "PDF"
+      ],
+      "licence": "US government works often public domain, but logos, third-party material and restrictions exist",
+      "status": "item_level_review",
+      "notes": "Check asset-specific notices, credits and third-party rights."
+    },
+    {
+      "id": "noaa",
+      "category": "science",
+      "name": "NOAA data",
+      "url": "https://www.noaa.gov/",
+      "data_url": "https://www.ncei.noaa.gov/",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "CSV",
+        "NetCDF",
+        "JSON"
+      ],
+      "licence": "Many US federal datasets are public domain; check third-party data and terms",
+      "status": "item_level_review",
+      "notes": "Weather and climate archives can be very large; select compact regional/time ranges."
+    },
+    {
+      "id": "usgs",
+      "category": "science",
+      "name": "US Geological Survey data",
+      "url": "https://www.usgs.gov/",
+      "data_url": "https://www.usgs.gov/products/data-and-tools",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "CSV",
+        "GeoJSON",
+        "raster"
+      ],
+      "licence": "Dataset-specific; many US federal works are public domain",
+      "status": "item_level_review",
+      "notes": "Earth science, geology, water and hazards; preserve units and collection dates."
+    },
+    {
+      "id": "open_food_facts",
+      "category": "food",
+      "name": "Open Food Facts",
+      "url": "https://world.openfoodfacts.org/",
+      "data_url": "https://world.openfoodfacts.org/data",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "JSON",
+        "CSV"
+      ],
+      "licence": "ODbL database; images have separate licences",
+      "status": "item_level_review",
+      "notes": "Check database share-alike requirements and image rights separately."
+    },
+    {
+      "id": "internet_archive",
+      "category": "books_media",
+      "name": "Internet Archive",
+      "url": "https://archive.org/",
+      "data_url": "https://archive.org/developers/",
+      "languages": [
+        "multilingual"
+      ],
+      "formats": [
+        "metadata",
+        "various"
+      ],
+      "licence": "Item-specific; availability does not mean reuse permission",
+      "status": "item_level_review",
+      "notes": "Use metadata/discovery; ingest only items with clear permission or public-domain status."
+    },
+    {
+      "id": "arxiv",
+      "category": "research",
+      "name": "arXiv",
+      "url": "https://arxiv.org/",
+      "data_url": "https://info.arxiv.org/help/api/index.html",
+      "languages": [
+        "en"
+      ],
+      "formats": [
+        "PDF",
+        "metadata"
+      ],
+      "licence": "Per-paper licence; default terms do not grant blanket reuse",
+      "status": "item_level_review",
+      "notes": "Preprints are not necessarily peer reviewed; preserve version and licence."
+    },
+    {
+      "id": "archive_our_own_uploads",
+      "category": "personal_library",
+      "name": "User-approved uploaded files",
+      "url": "",
+      "data_url": "",
+      "languages": [
+        "user_selected"
+      ],
+      "formats": [
+        "TXT",
+        "MD",
+        "CSV",
+        "JSON",
+        "HTML",
+        "PDF",
+        "DOCX"
+      ],
+      "licence": "User must confirm they have rights to index the file",
+      "status": "catalogue_only",
+      "notes": "Local-only by default; require explicit approval for each ingestion and permanent deletion."
+    }
+  ]
+}
